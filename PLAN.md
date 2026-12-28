@@ -309,6 +309,55 @@ Phase 0 is data groundwork: the existing `ga_sessions_daily` cube can't carry th
 
 ---
 
+### v0.2.2 — Security: admin-only actions
+
+**Ticket.** Security audit, 2026-12-28, checked against NousViz core `main` (`00d40ff`, v1.1.0):
+- **Any signed-in user can run the plugin's admin actions.** `_require_analyst` (`api/routes.py`) checks that a user is signed in, not their role, and `plugin.yaml` has no `permissions:` block. Running core's own route registration and auth middleware against this plugin, a viewer got `200` on all four POST routes: `/auth/start`, `/properties/refresh`, `/properties/{id}/select`, `/sync-now`.
+- **Raw exception text reaches the browser** from `/health-check`, `/properties/refresh` and `/sync-now`.
+- **`include_granted_scopes=true`** lets the Google token pick up scopes granted earlier to the same OAuth client. The plugin only needs `analytics.readonly`.
+- **`.claude/settings.json` pre-approves commands that can run or send anything** (`python3 -c`, `python3 -m`, `curl`, `npm install <pkg>`, `find`).
+- `/health-check` reports a hardcoded `0.2.0` on v0.2.1, which breaks the deployed-version check in CLAUDE.md.
+
+**Plan.**
+1. `plugin.yaml`: add `permissions:` (default `read`; every POST is `configure` + `step_up: true`). `step_up` is needed, not decoration: it is the form core enforces for every route, including ones with a path parameter.
+2. `api/routes.py`: log errors server-side and return a plain message; read the version from `plugin.yaml`; say in the docstring what `_require_analyst` does and doesn't check.
+3. `src/google_analytics_client.py`: drop `include_granted_scopes`. `.claude/settings.json`: move the broad commands from `allow` to `ask`.
+4. `tests/`: run core `main`'s real middleware against this plugin's routes for each role; test the error responses.
+
+**Test plan.**
+- `pytest tests` passes against core `main`
+- Install v0.2.2 → `health-check` returns `"version":"0.2.2"`
+- As a **viewer**: dashboards load; Connect, Run sync, picking a property and Refresh from Google are all refused
+- As an **admin**: the same four actions ask for the password (once per 5 minutes), then work
+- Connect with Google again → consent screen lists only "See and download your Google Analytics data"
+- Scheduled sync still runs without a prompt
+
+**Needs core with B348** (`main`, or v1.2.0 once released). The last release, v1.1.0, ignores `step_up`: checked with the same routes, viewers can still call actions there. `main` also calls itself 1.1.0, so check that `apps/api/src/plugin_manifest.py` mentions `step_up` rather than going by the version number. Reported privately to the core team, per core's SECURITY.md.
+
+**Core fix: nousviz-app PR #97** (open on 2026-12-28, not merged). With it, core enforces `level: configure` by itself on every route. Tested 2026-12-28:
+
+| Core | With `step_up` | Without `step_up` |
+|---|---|---|
+| `main` (`00d40ff`) | all tests pass | viewers and analysts can call actions again |
+| PR #97 (`8fe0b3f`) | all tests pass | only admins can act, but no password prompt, and API keys can call actions |
+
+So `step_up` stays for now. Once every install runs a core with PR #97, it can be dropped from Run sync if the password prompt is a nuisance; API keys could then start a sync. Keep it on Connect, property choice and Refresh.
+
+**CHANGELOG stub.** See `CHANGELOG.md` `[0.2.2]`.
+
+---
+
+### v0.2.3 — Data correctness (next, not started)
+
+**Ticket.** Found in the same audit; kept out of v0.2.2 so the security release stays small.
+- Bounce rate is shown 100× too low: GA4 returns a fraction (0.43 = 43%), the LLM and Non-LLM dashboards and the quadrant label it as a percent. (First noted under v0.1.7.)
+- Dashboards don't filter by the selected property, so switching property mixes two properties' data. The sync checkpoint is shared too, so a newly selected property gets about 7 days of history, not 90.
+- `select_property` clears the current selection before it checks that the new property exists: an unknown id answers 404 but leaves nothing selected, and the next sync fails.
+- `run_report` never pages: rows past 100,000 are dropped without a warning.
+- Cleanup: one shared account-summaries upsert (today duplicated in `api/routes.py` and `api/oauth.py`), remove unused code (`make_state_token`, `_record_action_run`), a real probe in `on_credentials_saved`, a real README.
+
+---
+
 ### v0.2.x+ — Remaining SEO dashboards & polish (not yet ticketed)
 
 Remaining roadmap dashboards (build order TBD with operator): #3 Content Decay, #5 Topic Clusters, #6 Conversion Intelligence (scatter), #9 Device & UX, #10 Anomaly. Plus:

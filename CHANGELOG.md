@@ -8,6 +8,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 (Draft your CHANGELOG entry here BEFORE writing code. See `PLAN.md` for the SOP.)
 
+## [0.2.2] — Security: admin-only actions
+
+### Required operator action
+
+- **Use a NousViz core that supports `step_up` on plugin routes (B348).** That is core `main` today, or v1.2.0 once released. Core v1.1.0 and older ignore it, so the admin-only rule below is **not fully enforced** there. The plugin still installs and works on them.
+
+### Security
+
+- **Connect with Google, Run sync, choosing a property and Refresh from Google now need an admin.** Before, any signed-in user, including viewers, could call them. Admins are asked for their password if they haven't entered it in the last 5 minutes. API keys can no longer call these actions. Scheduled syncs are not affected.
+- **Error details stay in the server log.** Failed actions show a short message instead of raw database or Google errors.
+- **New Google connections ask only for read access to Analytics.** They no longer pick up other permissions granted earlier to the same Google Cloud app. Existing connections keep their scopes until you reconnect.
+
+### Fixed
+
+- `health-check` reports the installed version from `plugin.yaml`; it was stuck on `0.2.0`.
+
+---
+
 ## [0.2.1] — Fix: Returning-users tile crashed the Organic Pages dashboard
 
 ### Fixed

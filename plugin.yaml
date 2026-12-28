@@ -12,7 +12,7 @@
 
 name: google-analytics
 display_name: Google Analytics
-version: 0.2.1
+version: 0.2.2
 description: >
   Google Analytics 4 (GA4) traffic + LLM referrer analytics. Connects via
   OAuth, syncs daily session metrics with country / device / landing page /
@@ -132,6 +132,23 @@ connections:
 
 oauth:
   callback_handler: "api.oauth:handle_callback"
+
+
+# Permissions ─────────────────────────────────────────────────────────────────
+# Viewers can read; every action (connect Google, pick or refresh properties,
+# run sync) needs an admin. Keep `step_up: true`: core versions without
+# nousviz-app PR #97 only check the role on all of these routes because of it.
+# It also asks for the password and refuses API keys, on every version that
+# supports it. tests/test_permissions.py checks this against core. Scheduled
+# syncs don't go through these routes. Needs core with B348 (main, or v1.2.0+);
+# v1.1.0 and older ignore step_up.
+
+permissions:
+  default: read
+  routes:
+    - method: POST
+      level: configure
+      step_up: true
 
 
 # Databases ───────────────────────────────────────────────────────────────────

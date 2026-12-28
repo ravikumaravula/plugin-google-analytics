@@ -2,11 +2,17 @@
 api/routes.py — HTTP routes for google-analytics.
 
 Routes:
-  GET  /health-check                — version + counts (analyst auth)
+  GET  /health-check                — version + counts
   POST /auth/start                  — kicks off OAuth dance, returns Google's consent URL
-  POST /sync-now                    — enqueue a manual sync (analyst)
+  POST /sync-now                    — enqueue a manual sync
   GET  /properties                  — list GA4 properties the connected user has access to
   POST /properties/{id}/select      — set a property as the current sync target
+  POST /properties/refresh          — re-fetch the property list from Google
+  GET  /llm-landing-pages-quality   — rows for the quadrant widget
+
+Roles are enforced by core from the `permissions:` block in plugin.yaml:
+GETs need `read` (viewer+), POSTs need `configure` (admin+) and a recent
+password check. The SDK gives plugins no way to look up a role themselves.
 
 OAuth dance flow (v0.1.2+, core-owned callback per B312):
   1. Operator clicks "Connect with Google" → POSTs to /auth/start
@@ -27,11 +33,13 @@ Reference: docs/03-data-and-routes.md, B312 plugin-author docs (§5.12).
 from __future__ import annotations
 
 import json
+import logging
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import yaml
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from nousviz_sdk import (
@@ -44,7 +52,8 @@ from nousviz_sdk import (
 from nousviz_sdk.settings import get_connection_field
 
 
-_PLUGIN_SRC = Path(__file__).resolve().parent.parent / "src"
+_PLUGIN_ROOT = Path(__file__).resolve().parent.parent
+_PLUGIN_SRC = _PLUGIN_ROOT / "src"
 if str(_PLUGIN_SRC) not in sys.path:
     sys.path.insert(0, str(_PLUGIN_SRC))
 
@@ -52,13 +61,28 @@ if str(_PLUGIN_SRC) not in sys.path:
 router = APIRouter()
 PLUGIN_SLUG = "google-analytics"
 BASE = f"/plugins/{PLUGIN_SLUG}"
+VERSION = str(yaml.safe_load((_PLUGIN_ROOT / "plugin.yaml").read_text(encoding="utf-8"))["version"])
+
+# Core writes this logger to /system/logs. log_event() can't be used for errors
+# here: in the API process it only prints the message and drops the detail.
+logger = logging.getLogger(f"nousviz.plugin.{PLUGIN_SLUG}")
 
 
 def _require_analyst(request: Request) -> str:
+    """Second line of defence: refuses callers who aren't signed in.
+
+    Despite its name (the one the authoring guide uses) it does NOT check the
+    role. That is the `permissions:` block's job; see the module docstring."""
     identity = getattr(request.state, "user_identity", None)
     if not identity:
         raise HTTPException(status_code=401, detail="Auth required")
     return identity
+
+
+def _log_failure(message: str) -> None:
+    """Log the current exception for operators. The browser only ever gets a
+    plain message: database and Google errors can contain internals."""
+    logger.exception(message, extra={"source_override": "plugin_route", "plugin_id": PLUGIN_SLUG})
 
 
 def _now_iso() -> str:
@@ -107,7 +131,7 @@ def health_check(_: str = Depends(_require_analyst)) -> dict[str, Any]:
             sel = cur.fetchone()
         return {
             "plugin": PLUGIN_SLUG,
-            "version": "0.2.0",
+            "version": VERSION,
             "ok": True,
             "properties_count": props_n,
             "sessions_rows_count": rows_n,
@@ -115,8 +139,9 @@ def health_check(_: str = Depends(_require_analyst)) -> dict[str, Any]:
             "selected_property_id": sel[0] if sel else None,
             "as_of": _now_iso(),
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Health check failed: {e}")
+    except Exception:
+        _log_failure("Health check failed")
+        raise HTTPException(status_code=500, detail="Health check failed. See /system/logs for details.")
 
 
 # ── OAuth: start ────────────────────────────────────────────────────────────
@@ -246,8 +271,14 @@ def refresh_properties(_: str = Depends(_require_analyst)) -> dict[str, Any]:
         admin = AdminClient(access_token=access_token)
         summaries = admin.list_account_summaries()
     except GoogleAnalyticsError as e:
-        log_event("error", "Properties refresh failed", detail={"error": str(e), "status": e.status_code})
-        raise HTTPException(status_code=502, detail=f"Google API error: {e}")
+        _log_failure("Properties refresh failed")
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                f"Google refused the request (HTTP {e.status_code}). Try 'Connect with Google' "
+                "on the Settings tab again, or see /system/logs for details."
+            ),
+        )
 
     count = _upsert_account_summaries(summaries)
     log_event("info", "Properties refreshed from Google", detail={"count": count})
@@ -388,5 +419,6 @@ def sync_now(_: str = Depends(_require_analyst)) -> dict[str, Any]:
             "toast": f"Sync queued (job #{run_id}). Initial backfill is 90 days; may take a few minutes.",
             "navigate": f"/plugin/{PLUGIN_SLUG}/llm_traffic",
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Could not enqueue sync: {e}")
+    except Exception:
+        _log_failure("Could not enqueue sync")
+        raise HTTPException(status_code=500, detail="Could not start the sync. See /system/logs for details.")

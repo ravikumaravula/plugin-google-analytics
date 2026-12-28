@@ -68,7 +68,6 @@ def build_auth_url(client_id: str, redirect_uri: str, state: str) -> str:
         "state":          state,
         "access_type":    "offline",      # gets us a refresh_token
         "prompt":         "consent",      # forces refresh_token even on re-consent
-        "include_granted_scopes": "true",
     }
     return f"{OAUTH_AUTH_URL}?{urlencode(params)}"
 

@@ -19,7 +19,6 @@
 
       "Bash(grep:*)",
       "Bash(rg:*)",
-      "Bash(find:*)",
       "Bash(ls:*)",
       "Bash(cat:*)",
       "Bash(head:*)",
@@ -28,7 +27,6 @@
       "Bash(file:*)",
 
       "Bash(npm install)",
-      "Bash(npm install:*)",
       "Bash(npm run typecheck)",
       "Bash(npm run build)",
       "Bash(./build.sh)",
@@ -36,9 +34,6 @@
       "Bash(cd widget && npm install)",
       "Bash(cd widget && ./build.sh)",
       "Bash(cd widget && npm run typecheck)",
-
-      "Bash(python3 -c:*)",
-      "Bash(python3 -m:*)",
 
       "Bash(./scripts/smoke-test.sh)",
       "Bash(scripts/smoke-test.sh)",
@@ -49,11 +44,14 @@
       "Bash(./scripts/validate-manifest.py)",
       "Bash(scripts/validate-manifest.py)",
 
-      "Bash(curl -s:*)",
-      "Bash(curl -i:*)",
       "Bash(jq:*)"
     ],
     "ask": [
+      "Bash(python3 -c:*)",
+      "Bash(python3 -m:*)",
+      "Bash(curl:*)",
+      "Bash(find:*)",
+      "Bash(npm install:*)",
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(git tag:*)",

@@ -73,6 +73,10 @@ cd widget && npm install
 # Make changes, then rebuild widget
 cd widget && ./build.sh
 
+# Tests: who may call which route, against core's main branch
+# (needs a nousviz-app checkout next to this repo; see tests/conftest.py)
+../nousviz-app/.venv/bin/python -m pytest tests
+
 # Quick "did the code work?" check (no NousViz core checkout needed)
 /path/to/nousviz-plugin-authoring/scripts/smoke-test.sh
 
