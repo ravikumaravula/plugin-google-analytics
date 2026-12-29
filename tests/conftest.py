@@ -8,6 +8,10 @@ Run with core's Python, from this repository:
 
 Core is read from the `main` branch of ../nousviz-app, whatever branch is
 checked out there. NOUSVIZ_CORE / NOUSVIZ_CORE_REF name another checkout / ref.
+
+The SQL tests need an empty Postgres database and are skipped without one:
+
+    GA_TEST_DATABASE_URL=postgresql://user:password@localhost/scratch
 """
 
 from __future__ import annotations
@@ -30,14 +34,38 @@ ROOT = Path(__file__).resolve().parent.parent
 SLUG = "google-analytics"
 CORE = Path(os.environ.get("NOUSVIZ_CORE", ROOT.parent / "nousviz-app"))
 CORE_REF = os.environ.get("NOUSVIZ_CORE_REF", "main")
+sys.path.insert(0, str(ROOT / "src"))
+
+
+@pytest.fixture
+def pg():
+    """A cursor on a real Postgres with our migrations applied, in a schema of
+    its own that is rolled back afterwards."""
+    url = os.environ.get("GA_TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("GA_TEST_DATABASE_URL is not set")
+    import psycopg2
+    conn = psycopg2.connect(url)
+    try:
+        cur = conn.cursor()
+        cur.execute("CREATE SCHEMA ga_test; SET LOCAL search_path TO ga_test")
+        for migration in sorted((ROOT / "storage" / "migrations").glob("[0-9]*.sql")):
+            if not migration.name.endswith("_down.sql"):
+                cur.execute(migration.read_text())
+        yield cur
+    finally:
+        conn.rollback()
+        conn.close()
 
 
 class FakeDb:
-    """Answers the few queries the routes make. `error` makes every one fail."""
+    """Stands in for Postgres where only access and errors are tested: one
+    selected property, nothing synced. `error` makes every query fail."""
 
     def __init__(self) -> None:
         self.error: Exception | None = None
         self.sql: list[str] = []
+        self.description = [("property_id",), ("property_name",), ("is_selected",)]
 
     @contextlib.contextmanager
     def connect(self, *_a, **_k):
@@ -52,15 +80,12 @@ class FakeDb:
             raise self.error
 
     def fetchone(self):
-        return (False,) if "EXISTS" in self.sql[-1] else (1,)
+        if "min(date)" in self.sql[-1]:
+            return None, None
+        return (1,) if "count(" in self.sql[-1] else None
 
     def fetchall(self):
-        return []
-
-    def commit(self):
-        pass
-
-    rollback = commit
+        return [("123", "Site", True)] if "ga_properties" in self.sql[-1] else []
 
 
 @pytest.fixture(scope="session")
@@ -73,7 +98,7 @@ def core(tmp_path_factory):
                          check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(tar)) as archive:
         archive.extractall(target, filter="data")
-    sys.path[:0] = [str(target / "apps" / "api"), str(target / "sdk"), str(ROOT / "src")]
+    sys.path[:0] = [str(target / "apps" / "api"), str(target / "sdk")]
     os.environ["AUTH_REQUIRED"] = "true"
 
     import nousviz_sdk
@@ -99,17 +124,26 @@ def nousviz(core, monkeypatch, request):
 
     db = FakeDb()
     monkeypatch.setattr(core.sdk, "get_pg_conn", db.connect)
-    monkeypatch.setattr(core.sdk, "get_credential", lambda *a, **k: "stub")
+    monkeypatch.setattr(core.sdk, "get_credential", lambda _slug, key: credentials.get(key))
     monkeypatch.setattr(core.sdk, "start_oauth_flow", lambda **k: "stub-state")
-    monkeypatch.setattr(core.sdk.settings, "get_connection_field", lambda *a, **k: "stub")
+    fields = {"client_id": "stub"}
+    credentials = {"client_secret": "stub", "google_refresh_token": "stub"}
+    saved: dict = {}
+    monkeypatch.setattr(core.sdk.settings, "get_connection_field", lambda _slug, name, default=None: fields.get(name, default))
+    monkeypatch.setattr(core.sdk.settings, "get_setting", lambda _slug, key, default=None: saved.get(key, default))
+    monkeypatch.setattr(core.sdk.settings, "set_setting", lambda _slug, key, value: saved.update({key: value}))
 
     import google_analytics_client as google
     monkeypatch.setattr(google, "refresh_access_token", lambda **k: {"access_token": "stub"})
-    monkeypatch.setattr(google.AdminClient, "list_account_summaries", lambda self: [])
+    monkeypatch.setattr(google, "list_account_summaries", lambda token: [])
 
-    spec = importlib.util.spec_from_file_location("ga_routes_under_test", ROOT / "api" / "routes.py")
-    routes = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(routes)
+    def load(name):
+        spec = importlib.util.spec_from_file_location(f"ga_{name}_under_test", ROOT / "api" / f"{name}.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    routes, oauth = load("routes"), load("oauth")
 
     # Start from an empty permission registry each time.
     monkeypatch.setattr(core.loader, "_load_plugin_manifests",
@@ -161,7 +195,8 @@ def nousviz(core, monkeypatch, request):
 
     client = TestClient(app, raise_server_exceptions=False, headers={"X-Session-Token": "test"})
 
-    def call(method, path):
-        return client.request(method, f"/api/plugins/{SLUG}{path}")
+    def call(method, path, **headers):
+        return client.request(method, f"/api/plugins/{SLUG}{path}", headers=headers)
 
-    return SimpleNamespace(call=call, caller=caller, db=db, google=google, router=routes.router)
+    return SimpleNamespace(call=call, caller=caller, db=db, google=google, router=routes.router,
+                           fields=fields, credentials=credentials, oauth=oauth)

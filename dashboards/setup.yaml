@@ -1,0 +1,9 @@
+name: setup
+label: Setup
+description: Connect Google Analytics in five steps.
+hide_period: true
+
+panels:
+  - id: setup
+    type: custom
+    component: GoogleAnalyticsSetup

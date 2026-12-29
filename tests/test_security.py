@@ -12,7 +12,8 @@ from conftest import ROOT
 INTERNAL = "relation secret_table: password=hunter2"
 
 
-@pytest.mark.parametrize("method, path", [("GET", "/health-check"), ("POST", "/sync-now")])
+@pytest.mark.parametrize("method, path", [("GET", "/health-check"), ("GET", "/setup"), ("GET", "/report/ai"),
+                                         ("POST", "/properties/123/select")])
 def test_database_errors_are_logged_not_returned(nousviz, caplog, method, path):
     nousviz.caller.role, nousviz.db.error = "admin", RuntimeError(INTERNAL)
     with caplog.at_level(logging.ERROR, logger="nousviz.plugin.google-analytics"):
@@ -43,3 +44,11 @@ def test_health_check_reports_the_manifest_version(nousviz):
     version = yaml.safe_load((ROOT / "plugin.yaml").read_text())["version"]
     assert nousviz.call("GET", "/health-check").json()["version"] == version
     assert f"## [{version}]" in (ROOT / "CHANGELOG.md").read_text()
+
+
+def test_password_fields_are_hidden_on_the_settings_form():
+    """Core encrypts `type: password`, but its form only hides `secret: true`."""
+    manifest = yaml.safe_load((ROOT / "plugin.yaml").read_text())
+    fields = [field for connection in manifest["connections"] for field in connection["fields"]]
+    passwords = [field for field in fields if field["type"] == "password"]
+    assert passwords and all(field.get("secret") is True for field in passwords)

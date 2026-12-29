@@ -1,23 +1,16 @@
-# ─────────────────────────────────────────────────────────────────────────────
 # plugin.yaml — google-analytics
 #
-# Pulls Google Analytics 4 data into NousViz with a focus on LLM-referrer
-# breakdown. Auth via OAuth user-delegation flow (user clicks "Connect
-# with Google" → consent screen → callback → tokens stored encrypted).
-# Service-account auth was tried first but blocked by the GA workspace
-# restriction on non-account-domain emails.
-#
-# Reference: docs/02-plugin-contract.md, google_analytics_integration_requirements.docx
-# ─────────────────────────────────────────────────────────────────────────────
+# Google Analytics 4 data in NousViz, with a focus on traffic from AI assistants.
+# People connect with their own Google account (OAuth). Service accounts were
+# tried first; many Analytics workspaces refuse addresses outside their domain.
 
 name: google-analytics
 display_name: Google Analytics
 version: 0.2.2
 description: >
-  Google Analytics 4 (GA4) traffic + LLM referrer analytics. Connects via
-  OAuth, syncs daily session metrics with country / device / landing page /
-  LLM-referrer dimensions, surfaces ChatGPT / Gemini / Perplexity AI traffic
-  alongside conventional channels.
+  Google Analytics 4 (GA4) reports with a focus on AI assistants: see how much
+  traffic ChatGPT, Perplexity, Gemini and others send, which pages they lead
+  to, and how it compares with search and every other source.
 
 license: MIT
 icon: line-chart
@@ -33,43 +26,29 @@ repository: git@github.com:statsdroneadmin/google-analytics.git
 
 
 long_description: |
-  ## What this plugin does
+  ## What you get
 
-  Imports Google Analytics 4 (GA4) data into NousViz and renders it with
-  a focus on **LLM referrer traffic** — sessions, engaged sessions, key
-  events, and average session duration broken down by ChatGPT, Gemini,
-  Perplexity AI, and other LLM sources. Plus the standard GA dimensions:
-  country, device category, landing page.
+  - **Overview**: sessions, engagement and key events, compared with the
+    period before, and the share that comes from AI assistants.
+  - **AI Traffic**: ChatGPT, Perplexity, Gemini, Copilot, Claude and others
+    over time, and the pages they send people to.
+  - **Landing Pages**: every page for all, AI, non-AI or organic search traffic.
+  - **Audience**: countries and devices.
 
-  ## Setup (one-time)
+  Every tab can show the last 7, 28 or 90 days.
 
-  1. Install via "Install from Git" with the SSH URL above.
-  2. **Google Cloud Console** — already done if you followed the integration
-     spec. Confirm your OAuth client has the redirect URI registered:
-     `https://nousviz.online/api/oauth/callback/google-analytics`
-     (NousViz core owns this URL — B312, core v0.10.3+.)
-  3. **NousViz Settings tab** — paste your **OAuth Client ID** and
-     **OAuth Client Secret** (from the JSON file Google gave you), Save.
-  4. Click **Connect with Google** — opens Google's consent screen in a
-     new tab. Authorize the plugin to read your GA data. Browser returns
-     to NousViz; tokens are stored encrypted.
-  5. Pick the GA4 property you want to track from the dropdown that
-     appears.
-  6. Click **Run sync** — first sync pulls 90 days of daily session data.
-     Subsequent syncs run twice daily (3 AM + 3 PM UTC).
+  ## Setup
 
-  ## What's in v0.1.0
+  Install the plugin, click **Trust this plugin**, then open the **Setup** tab.
+  It leads through five steps: add the redirect URL in Google Cloud, save the
+  Client ID and Secret, connect with Google, choose a property, run a sync.
 
-  - LLM Traffic dashboard tab (KPI cards + LLM referrer table + trend chart).
-  - Demographics dashboard tab (country breakdown).
-  - Daily sync of GA4 dimensions: landing_page, country, device_category,
-    session_source, session_medium, session_referrer.
+  The first sync loads about six months. After that it runs twice a day.
 
-  ## What's deferred
+  ## Limits
 
-  - Real-time / live data (GA4 has a separate API; v0.2.0).
-  - Multi-property syncing (v0.1.0 syncs one property at a time; v0.2.0+).
-  - Custom event reporting beyond key_events (v0.3.0+).
+  - One property is synced at a time. Data of earlier properties is kept.
+  - Figures can be a day or two behind, as in Google Analytics itself.
 
 
 # Infrastructure requirements ─────────────────────────────────────────────────
@@ -79,11 +58,8 @@ requires:
 
 
 # Connections ─────────────────────────────────────────────────────────────────
-# OAuth flow: operator pastes Client ID + Client Secret here, then clicks
-# the "Connect with Google" action button to start the OAuth dance. The
-# resulting access_token + refresh_token are stored via the SDK's
-# encrypted credential layer (`set_credential`) under `oauth_tokens` —
-# NOT in any of these manifest fields. Keep secrets out of the form.
+# Only what the operator types in. The refresh token from Google is stored
+# encrypted by core and never appears in a form.
 
 connections:
   - name: google_oauth
@@ -93,8 +69,8 @@ connections:
     description: >
       OAuth 2.0 credentials from Google Cloud Console (APIs & Services →
       Credentials → OAuth 2.0 Client IDs). The Client ID is public; the
-      Client Secret is — yes — secret. After Save, click "Connect with
-      Google" to authorize the plugin to read your GA data.
+      Client Secret is stored encrypted. After saving, continue on the Setup
+      tab: it shows the redirect URL and connects your Google account.
     fields:
       - name: client_id
         label: OAuth Client ID
@@ -107,41 +83,38 @@ connections:
       - name: client_secret
         label: OAuth Client Secret
         type: password
+        secret: true
         required: true
         description: >
           The `client_secret` value from the JSON. Stored encrypted.
 
-      - name: redirect_uri
-        label: Redirect URI
+      - name: custom_redirect_url
+        label: Custom redirect URL
         type: text
-        required: true
-        default: https://nousviz.online/api/oauth/callback/google-analytics
+        required: false
         description: >
-          Must match exactly what's registered in Google Cloud Console
-          under Authorized redirect URIs. Default points at NousViz core's
-          public OAuth callback (B312, core v0.10.3+). Change only if
-          installing on a different host.
+          Leave empty. The plugin works out the redirect URL and shows it on
+          the Setup tab, ready to copy into Google Cloud. Fill this in only
+          if Google must send people back to a different address.
 
 
 # OAuth callback ──────────────────────────────────────────────────────────────
 # Core owns the redirect URL (B312, core v0.10.3+) at
-# /api/oauth/callback/google-analytics. After core validates the state token
-# minted via nousviz_sdk.start_oauth_flow(...), it imports the handler below
-# and calls it with (code, user_id). Returned credentials land in core's
-# encrypted credentials table; sync reads them with nousviz_sdk.get_credential.
+# /api/oauth/callback/google-analytics. Core validates the state token
+# and calls the handler below. Core encrypts and stores what it returns.
 
 oauth:
   callback_handler: "api.oauth:handle_callback"
 
 
 # Permissions ─────────────────────────────────────────────────────────────────
-# Viewers can read; every action (connect Google, pick or refresh properties,
-# run sync) needs an admin. Keep `step_up: true`: core versions without
+# Viewers can read; every action (connect Google, pick or refresh properties)
+# needs an admin. Keep `step_up: true`: core versions without
 # nousviz-app PR #97 only check the role on all of these routes because of it.
 # It also asks for the password and refuses API keys, on every version that
-# supports it. tests/test_permissions.py checks this against core. Scheduled
-# syncs don't go through these routes. Needs core with B348 (main, or v1.2.0+);
-# v1.1.0 and older ignore step_up.
+# supports it. tests/test_permissions.py checks this against core. Needs core
+# with B348 (main, or v1.2.0+); v1.1.0 and older ignore step_up.
+# Starting a sync is core's own route, with core's own permission (data.sync).
 
 permissions:
   default: read
@@ -157,73 +130,68 @@ databases:
   postgres:
     table_prefix: ga_
     tables:
-      - ga_properties
-      - ga_oauth_state          # deprecated since v0.1.2 — core owns state storage (B312); table kept to avoid migration churn, drop in a follow-up release
-      - ga_sessions_daily
-      - ga_landing_pages_daily
-      - ga_seo_landing_daily     # v0.1.7 — SEO milestone Phase 0 (migration 002)
-      - ga_sync_state
+      - ga_properties            # what the connected account can see; one is selected
+      - ga_sessions_daily        # visits by day, page, country, device and source
+      - ga_seo_landing_daily     # visits by day, page and channel, with scrolling
+      - ga_sync_state            # how far each property is synced
 
 
 # Navigation ──────────────────────────────────────────────────────────────────
+# Settings is not listed: core adds it by itself.
 
 navigation:
-  - label: Property
-    href: /plugin/google-analytics/connect
-    icon: Database
-  - label: LLM Traffic
-    href: /plugin/google-analytics/llm_traffic
+  - label: Overview
+    path: /plugin/google-analytics/overview
+    icon: LayoutDashboard
+  - label: AI Traffic
+    path: /plugin/google-analytics/ai_traffic
     icon: Sparkles
-  - label: Non-LLM Traffic
-    href: /plugin/google-analytics/non_llm_traffic
-    icon: TrendingUp
-  - label: Demographics
-    href: /plugin/google-analytics/demographics
+  - label: Landing Pages
+    path: /plugin/google-analytics/landing_pages
+    icon: FileText
+  - label: Audience
+    path: /plugin/google-analytics/audience
     icon: Globe
-  - label: Organic Pages
-    href: /plugin/google-analytics/organic_landing
-    icon: Search
-  - label: Settings
-    href: /plugin/google-analytics/settings
-    icon: Settings
+  - label: Setup
+    path: /plugin/google-analytics/setup
+    icon: Wrench
 
 
 # Dashboards ──────────────────────────────────────────────────────────────────
+# Each is one component from widget/, because core's own tiles have no period
+# or traffic filter.
 
 dashboards:
-  - name: connect
-    label: Property
-    file: dashboards/connect.yaml
-  - name: llm_traffic
-    label: LLM Traffic
-    file: dashboards/llm_traffic.yaml
-  - name: non_llm_traffic
-    label: Non-LLM Traffic
-    file: dashboards/non_llm_traffic.yaml
-  - name: demographics
-    label: Demographics
-    file: dashboards/demographics.yaml
-  - name: organic_landing
-    label: Organic Pages
-    file: dashboards/organic_landing.yaml
+  - name: overview
+    label: Overview
+    file: dashboards/overview.yaml
+  - name: ai_traffic
+    label: AI Traffic
+    file: dashboards/ai_traffic.yaml
+  - name: landing_pages
+    label: Landing Pages
+    file: dashboards/landing_pages.yaml
+  - name: audience
+    label: Audience
+    file: dashboards/audience.yaml
+  - name: setup
+    label: Setup
+    file: dashboards/setup.yaml
 
 
 # Frontend components ─────────────────────────────────────────────────────────
-# React widgets shipped from widget/dist/. Bundled output is committed to
-# the repo and referenced by dashboards via `type: custom, component: <name>`.
-# Build with `cd widget && ./build.sh`.
+# Built with widget/build.sh. The bundles in widget/dist/ are committed.
 
 frontend:
   components:
-    - name: GoogleAnalyticsPropertyPicker
-      path: widget/dist/GoogleAnalyticsPropertyPicker.js
-    - name: LLMLandingPagesQuadrant
-      path: widget/dist/LLMLandingPagesQuadrant.js
+    - name: GoogleAnalyticsReport
+      path: widget/dist/GoogleAnalyticsReport.js
+    - name: GoogleAnalyticsSetup
+      path: widget/dist/GoogleAnalyticsSetup.js
 
 
 # Sync ────────────────────────────────────────────────────────────────────────
-# Twice daily — GA4 data settles within 24-48 hours, so even daily would
-# be fine, but twice daily catches the same-day data faster for ops review.
+# Google settles a day's numbers within 24-48 hours; twice a day keeps up.
 
 sync:
   script: src/google_analytics_sync.py
@@ -234,46 +202,15 @@ sync:
   timeout_seconds: 1800
 
 
-# Lifecycle hooks ─────────────────────────────────────────────────────────────
-
-hooks:
-  on_credentials_saved:   hooks.lifecycle:on_credentials_saved
-  on_first_run_success:   hooks.lifecycle:on_first_run_success
-
-
-# Declarative actions ─────────────────────────────────────────────────────────
-
-actions:
-  - id: connect_google
-    label: Connect with Google
-    slot: settings_tab_footer
-    style: secondary
-    icon: link
-    endpoint: POST /api/plugins/google-analytics/auth/start
-    confirm: "Open Google's consent screen to authorize this plugin?"
-    disabled_when: no_credentials
-
-  - id: run_sync
-    label: Run sync
-    slot: settings_tab_footer
-    style: primary
-    icon: download
-    endpoint: POST /api/plugins/google-analytics/sync-now
-    confirm: "Trigger a full GA sync now? Initial sync may take a few minutes."
-    disabled_when: sync_in_progress
-
-
 # Setup checklist ─────────────────────────────────────────────────────────────
+# Core shows this on the Settings tab. The Setup tab has the details.
 
 setup_checklist:
   show_until: all_done
   items:
     - id: save_credentials
-      label: Paste OAuth Client ID + Secret
+      label: Save the OAuth Client ID and Secret here (step 2 on the Setup tab)
       done_if: credentials_saved
-    - id: oauth_connected
-      label: Click "Connect with Google" + authorize, then pick a property on the Property tab
-      done_if: last_test_success
     - id: first_sync
-      label: Run the first sync
+      label: Finish the other steps on the Setup tab, up to the first sync
       done_if: first_sync_success

@@ -1,0 +1,11 @@
+name: audience
+label: Audience
+description: Countries and devices, with the share that comes from AI assistants.
+hide_period: true
+
+panels:
+  - id: audience
+    type: custom
+    component: GoogleAnalyticsReport
+    config:
+      view: audience

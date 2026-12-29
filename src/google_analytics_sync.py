@@ -1,479 +1,184 @@
-"""
-src/google_analytics_sync.py — Sync script for google-analytics.
+"""Sync: what to fetch from Google Analytics, for which days.
 
-Pipeline (one run):
-  1. Read OAuth client_id (connection setting), client_secret + refresh_token
-     (encrypted credentials, stored by core via api/oauth.py:handle_callback
-     during the OAuth dance — see B312).
-  2. Mint a fresh access_token from the refresh_token (Google access tokens
-     last 1 h, syncs run 12 h apart — never worth caching).
-  3. Look up the selected GA4 property from ga_properties.
-  4. Determine the sync window:
-       - First run → 90 days back
-       - Incremental → last successful sync + 7-day overlap
-       (GA4 data settles within 24-48h, overlap absorbs late attribution)
-  5. runReport against the GA4 Data API for the dimension cube the
-     dashboards consume (date × landing_page × country × device ×
-     session_source × session_referrer × session_medium).
-  6. Detect LLM referrer per row, write to ga_sessions_daily.
-  7. Roll up to ga_landing_pages_daily for the dash3 table.
-  8. Update sync state.
+Two reports, because Google allows at most 9 dimensions per report:
+  traffic  visits by page, country, device and source → every tab
+  organic  visits by page and channel, with scrolling and returning visitors
+           → the Organic search filter on Landing Pages
 
-Reference: docs/06-sync-and-jobs.md, google_analytics_integration_requirements.docx
+A property's first sync loads its history; later ones re-read the last week,
+which Google can still revise. Work goes in steps of a month. Each step saves
+its rows and its checkpoint together, so a stopped sync continues from there.
 """
 
 from __future__ import annotations
 
-import json
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Callable
 
+from nousviz_sdk import get_pg_conn, log_event
+from nousviz_sdk.jobs import check_cancelled, heartbeat
 from nousviz_sdk.sync import BaseSyncScript
-from nousviz_sdk.jobs import heartbeat, check_cancelled
-from nousviz_sdk import (
-    get_pg_conn,
-    get_credential,
-    log_event,
+
+import google_analytics_auth as auth
+import google_analytics_store as store
+from google_analytics_ai_sources import ai_source
+from google_analytics_client import GoogleAnalyticsError, fetch_report
+
+HISTORY_DAYS = 190      # 90 days, the 90 before to compare with, and some slack
+OVERLAP_DAYS = 7
+STEP_DAYS = 30
+MAX_TEXT = 500          # Postgres can't index much longer values
+
+
+@dataclass(frozen=True)
+class Report:
+    name: str
+    table: str
+    dimensions: dict[str, str]     # GA4 name -> column; these identify a row
+    counts: dict[str, str]
+    averages: dict[str, str]       # per session
+    derive: Callable[[dict[str, Any]], dict[str, Any]] = lambda _row: {}
+
+
+def _ai_columns(row: dict[str, Any]) -> dict[str, Any]:
+    name = ai_source(row["session_source"])
+    return {"is_llm_referrer": bool(name), "llm_referrer_label": name}
+
+
+TRAFFIC = Report(
+    name="traffic",
+    table="ga_sessions_daily",
+    # Not pageReferrer: it is the previous page of every page view, so one
+    # session would come back in several rows and be counted more than once.
+    dimensions={
+        "date": "date", "landingPage": "landing_page", "country": "country", "deviceCategory": "device_category",
+        "sessionSource": "session_source", "sessionMedium": "session_medium",
+    },
+    counts={
+        "sessions": "sessions", "engagedSessions": "engaged_sessions", "keyEvents": "key_events",
+        "totalUsers": "total_users", "activeUsers": "active_users",
+    },
+    averages={"averageSessionDuration": "average_session_duration", "bounceRate": "bounce_rate"},
+    derive=_ai_columns,
 )
-from nousviz_sdk.settings import get_connection_field
 
-# Slug-prefixed sibling import (G-1 isolation).
-from google_analytics_client import (
-    AdminClient,
-    DataClient,
-    GoogleAnalyticsError,
-    refresh_access_token,
-    llm_referrer_label,
+ORGANIC = Report(
+    name="organic",
+    table="ga_seo_landing_daily",
+    dimensions={
+        "date": "date", "landingPage": "landing_page", "sessionDefaultChannelGroup": "channel_group",
+        "deviceCategory": "device_category", "newVsReturning": "new_vs_returning",
+    },
+    counts={
+        "sessions": "sessions", "engagedSessions": "engaged_sessions", "keyEvents": "key_events",
+        "userEngagementDuration": "user_engagement_duration", "screenPageViews": "screen_page_views",
+        "scrolledUsers": "scrolled_users", "totalUsers": "total_users", "newUsers": "new_users",
+    },
+    averages={"bounceRate": "bounce_rate"},
 )
-
-
-PLUGIN_SLUG = "google-analytics"
-INITIAL_BACKFILL_DAYS = 90
-INCREMENTAL_OVERLAP_DAYS = 7
-
-# GA4 dimension + metric tuples sent in runReport. These together form
-# the cube ga_sessions_daily caches.
-DIMENSIONS = [
-    "date",
-    "landingPage",
-    "country",
-    "deviceCategory",
-    "sessionSource",
-    "sessionMedium",
-    "pageReferrer",       # full referrer URL — drives LLM detection
-]
-METRICS = [
-    "sessions",
-    "engagedSessions",
-    "keyEvents",
-    "totalUsers",
-    "activeUsers",
-    "averageSessionDuration",
-    "bounceRate",
-]
-
-# SEO-tuned report (v0.1.7, Phase 0). Separate from the LLM cube above
-# because GA4 caps a report at 9 dimensions / 10 metrics and the combined
-# set would exceed it. Populates ga_seo_landing_daily. All metrics are
-# sum-able base values — ratios are derived in dashboard SQL.
-SEO_DIMENSIONS = [
-    "date",
-    "landingPage",
-    "sessionDefaultChannelGroup",
-    "deviceCategory",
-    "newVsReturning",
-]
-SEO_METRICS = [
-    "sessions",
-    "engagedSessions",
-    "keyEvents",
-    "userEngagementDuration",
-    "screenPageViews",
-    "scrolledUsers",
-    "totalUsers",
-    "newUsers",
-    "bounceRate",
-]
 
 
 class GoogleAnalyticsSync(BaseSyncScript):
-    plugin_id = PLUGIN_SLUG
+    plugin_id = auth.PLUGIN_SLUG
 
-    def run(self, since: str | None = None) -> dict[str, Any]:
-        # 1. Credentials
-        client_id     = get_connection_field(PLUGIN_SLUG, "client_id")
-        client_secret = get_credential(PLUGIN_SLUG, "client_secret")
-        if not client_id or not client_secret:
-            raise RuntimeError(
-                "OAuth credentials not configured. Save Client ID + Client Secret "
-                "on the Settings tab, then click 'Connect with Google'."
-            )
-
-        # 2. Refresh token (stored encrypted by core via api/oauth.py:handle_callback
-        # during the OAuth dance — see B312). Always mint a fresh access_token;
-        # caching it would buy nothing since syncs run 12 h apart and access
-        # tokens expire after 1 h.
-        refresh_token = get_credential(PLUGIN_SLUG, "google_refresh_token")
-        if not refresh_token:
-            raise RuntimeError(
-                "Not connected to Google. Click 'Connect with Google' on the "
-                "Settings tab to authorize the plugin."
-            )
-
-        log_event("info", "Minting GA access token from refresh token")
-        new_tokens = refresh_access_token(
-            refresh_token=refresh_token,
-            client_id=client_id,
-            client_secret=client_secret,
-        )
-        access_token = new_tokens["access_token"]
-
-        # 3. Selected property
-        property_id = self._read_selected_property()
-        if not property_id:
-            raise RuntimeError(
-                "No GA4 property selected. Pick one from the dropdown on the "
-                "Settings tab after connecting with Google."
-            )
-        log_event("info", f"GA sync starting for property {property_id}")
-        heartbeat(progress={"phase": "credentials_ok", "property_id": property_id})
-
-        # 4. Sync window
-        last_sync = self._read_last_sync_date()
-        if last_sync is None:
-            start_date = (datetime.now(timezone.utc).date()
-                          - timedelta(days=INITIAL_BACKFILL_DAYS))
-            log_event("info", f"First run — backfilling {INITIAL_BACKFILL_DAYS} days from {start_date}")
-        else:
-            start_date = last_sync - timedelta(days=INCREMENTAL_OVERLAP_DAYS)
-            log_event("info", f"Incremental sync from {start_date} (last_sync={last_sync})")
-        end_date = datetime.now(timezone.utc).date()
-
-        # 5. runReport
-        if check_cancelled():
-            return {"cancelled": True, "phase": "before_runreport"}
-        client = DataClient(access_token=access_token)
-        report = client.run_report(
-            property_id=property_id,
-            dimensions=DIMENSIONS,
-            metrics=METRICS,
-            date_ranges=[{"startDate": start_date.isoformat(), "endDate": end_date.isoformat()}],
-        )
-        rows = report.get("rows") or []
-        log_event("info", f"GA returned {len(rows)} rows")
-        heartbeat(progress={"phase": "report_fetched", "rows": len(rows)})
-
-        # 6. Upsert ga_sessions_daily
-        rows_written = 0
-        for batch in self._batches(rows, size=500):
-            if check_cancelled():
-                return {"cancelled": True, "phase": "writing", "rows_written": rows_written}
-            self._upsert_sessions_batch(property_id, batch)
-            rows_written += len(batch)
-            if rows_written % 5000 == 0:
-                heartbeat(progress={"phase": "writing", "rows_written": rows_written})
-
-        # 7. Roll up landing pages
-        self._rollup_landing_pages(property_id, start_date, end_date)
-
-        # 8. SEO report (Phase 0) — second runReport into ga_seo_landing_daily.
-        # Non-fatal: a GA4 incompatible-dimensions/metrics error here must
-        # not lose the LLM cube we already wrote above.
-        seo_rows_written = self._sync_seo_landing(client, property_id, start_date, end_date)
-
-        # 9. Sync state checkpoint
-        self._update_sync_state({
-            "last_sync_date": end_date.isoformat(),
-            "rows_written": rows_written,
-            "seo_rows_written": seo_rows_written,
-            "completed_at": datetime.now(timezone.utc).isoformat(),
-        })
-
-        log_event(
-            "info",
-            f"GA sync complete: {rows_written} session rows, {seo_rows_written} SEO rows for property {property_id}",
-        )
-        return {
-            "property_id": property_id,
-            "rows_written": rows_written,
-            "rows_returned": len(rows),
-            "seo_rows_written": seo_rows_written,
-        }
-
-    # ── SEO landing report (Phase 0) ─────────────────────────────────────
-
-    def _sync_seo_landing(
-        self, client: DataClient, property_id: str, start_date: date, end_date: date
-    ) -> int:
-        """Run the SEO-tuned report and upsert into ga_seo_landing_daily.
-
-        Wrapped so a GA4 'incompatible dimensions/metrics' error (the
-        landingPage × newVsReturning × scrolledUsers combo is unproven on
-        arbitrary properties) degrades to a logged warning instead of
-        failing the whole sync. The error is recorded in ga_sync_state so
-        it's visible without scraping logs.
-        """
-        try:
-            report = client.run_report(
-                property_id=property_id,
-                dimensions=SEO_DIMENSIONS,
-                metrics=SEO_METRICS,
-                date_ranges=[{"startDate": start_date.isoformat(), "endDate": end_date.isoformat()}],
-            )
-        except GoogleAnalyticsError as e:
-            log_event(
-                "warning",
-                "SEO report failed — leaving ga_seo_landing_daily unchanged this run",
-                detail={"error": str(e), "status": e.status_code},
-            )
-            self._record_seo_error(str(e))
-            return 0
-
-        rows = report.get("rows") or []
-        log_event("info", f"SEO report returned {len(rows)} rows")
-        heartbeat(progress={"phase": "seo_report_fetched", "rows": len(rows)})
-
-        written = 0
-        for batch in self._batches(rows, size=500):
-            if check_cancelled():
-                return written
-            self._upsert_seo_batch(property_id, batch)
-            written += len(batch)
-        return written
-
-    def _upsert_seo_batch(self, property_id: str, rows: list[dict[str, Any]]) -> None:
+    def run(self, since: datetime | None = None) -> dict[str, Any]:
+        """`since` is core's last successful run, of any property. It is not
+        used: each property and report has its own checkpoint."""
+        token = auth.fetch_access_token()
         with get_pg_conn() as conn:
-            cur = conn.cursor()
-            for row in rows:
-                dims = [d.get("value", "") for d in row.get("dimensionValues") or []]
-                mets = [m.get("value", "") for m in row.get("metricValues") or []]
-                while len(dims) < len(SEO_DIMENSIONS):
-                    dims.append("")
-                while len(mets) < len(SEO_METRICS):
-                    mets.append("0")
+            selected = store.selected_property(conn.cursor())
+        if not selected:
+            raise RuntimeError("No GA4 property selected. Choose one on the Setup tab.")
+        property_id = selected["property_id"]
 
-                date_str, landing_page, channel_group, device_category, new_vs_returning = dims[:5]
-                try:
-                    parsed_date = datetime.strptime(date_str, "%Y%m%d").date()
-                except ValueError:
-                    continue
-
-                cur.execute(
-                    """
-                    INSERT INTO ga_seo_landing_daily (
-                        property_id, date, landing_page, channel_group,
-                        device_category, new_vs_returning,
-                        sessions, engaged_sessions, key_events,
-                        user_engagement_duration, screen_page_views, scrolled_users,
-                        total_users, new_users, bounce_rate, last_synced_at
-                    ) VALUES (
-                        %s, %s, %s, %s,
-                        %s, %s,
-                        %s, %s, %s,
-                        %s, %s, %s,
-                        %s, %s, %s, now()
-                    )
-                    ON CONFLICT (property_id, date, landing_page, channel_group,
-                                 device_category, new_vs_returning)
-                    DO UPDATE SET
-                        sessions                 = EXCLUDED.sessions,
-                        engaged_sessions         = EXCLUDED.engaged_sessions,
-                        key_events               = EXCLUDED.key_events,
-                        user_engagement_duration = EXCLUDED.user_engagement_duration,
-                        screen_page_views        = EXCLUDED.screen_page_views,
-                        scrolled_users           = EXCLUDED.scrolled_users,
-                        total_users              = EXCLUDED.total_users,
-                        new_users                = EXCLUDED.new_users,
-                        bounce_rate              = EXCLUDED.bounce_rate,
-                        last_synced_at           = now()
-                    """,
-                    (
-                        property_id, parsed_date, landing_page, channel_group,
-                        device_category, new_vs_returning,
-                        _safe_int(mets[0]), _safe_int(mets[1]), _safe_int(mets[2]),
-                        _safe_float(mets[3]), _safe_int(mets[4]), _safe_int(mets[5]),
-                        _safe_int(mets[6]), _safe_int(mets[7]), _safe_float(mets[8]),
-                    ),
-                )
-            conn.commit()
-
-    def _record_seo_error(self, message: str) -> None:
-        with get_pg_conn() as conn:
-            cur = conn.cursor()
-            cur.execute(
-                """
-                INSERT INTO ga_sync_state (key, value, updated_at)
-                VALUES ('seo_report_error', %s::jsonb, now())
-                ON CONFLICT (key) DO UPDATE SET
-                    value = EXCLUDED.value,
-                    updated_at = now()
-                """,
-                (json.dumps({"error": message, "at": datetime.now(timezone.utc).isoformat()}),),
-            )
-            conn.commit()
-
-    # ── Database helpers ─────────────────────────────────────────────────
-
-    def _read_selected_property(self) -> str | None:
-        with get_pg_conn() as conn:
-            cur = conn.cursor()
-            cur.execute("SELECT property_id FROM ga_properties WHERE is_selected LIMIT 1")
-            row = cur.fetchone()
-            return row[0] if row else None
-
-    def _read_last_sync_date(self) -> date | None:
-        with get_pg_conn() as conn:
-            cur = conn.cursor()
-            cur.execute("SELECT value FROM ga_sync_state WHERE key = 'last_sync'")
-            row = cur.fetchone()
-            if not row:
-                return None
+        result: dict[str, Any] = {"property_id": property_id, "organic_failed": False}
+        result["rows_written"], finished = _sync_report(TRAFFIC, token, property_id)
+        if finished:
             try:
-                return datetime.fromisoformat(row[0]["last_sync_date"]).date()
-            except (KeyError, TypeError, ValueError):
-                return None
+                result["organic_rows_written"], finished = _sync_report(ORGANIC, token, property_id)
+                _set_organic_error(None)
+            except GoogleAnalyticsError as exc:
+                # Some properties don't support this mix of fields. The other
+                # tabs don't need it, so the sync still counts as a success.
+                log_event("warning", "The organic search report failed", detail={"error": str(exc), "status": exc.status_code})
+                _set_organic_error(exc)
+                result["organic_failed"] = True
+        if not finished:
+            result["cancelled"] = True
+        log_event("info", f"GA sync {'stopped' if not finished else 'complete'} for property {property_id}", detail=result)
+        return result
 
-    def _upsert_sessions_batch(self, property_id: str, rows: list[dict[str, Any]]) -> None:
-        # GA4 returns each row as {"dimensionValues": [{"value": "..."}, ...],
-        # "metricValues": [{"value": "..."}, ...]} — positional, matches the
-        # order of the DIMENSIONS / METRICS lists we sent.
+
+def _sync_report(report: Report, token: str, property_id: str) -> tuple[int, bool]:
+    """Bring one report up to date. Returns rows saved, and False if stopped."""
+    key = store.sync_key(report.name, property_id)
+    with get_pg_conn() as conn:
+        state = store.read_state(conn.cursor(), key)
+    today = datetime.now(timezone.utc).date()
+    if state:
+        start = date.fromisoformat(state["synced_to"]) - timedelta(days=OVERLAP_DAYS)
+    else:
+        start = today - timedelta(days=HISTORY_DAYS)
+        state = {"history_from": start.isoformat()}
+
+    written = 0
+    while start <= today:
+        if check_cancelled():
+            return written, False
+        end = min(start + timedelta(days=STEP_DAYS - 1), today)
+        rows = _table_rows(report, property_id, fetch_report(
+            token, property_id=property_id, dimensions=list(report.dimensions),
+            metrics=[*report.counts, *report.averages], start=start.isoformat(), end=end.isoformat()))
+        if not rows:
+            log_event("info", f"Google has no {report.name} rows from {start} to {end}")
         with get_pg_conn() as conn:
             cur = conn.cursor()
-            for row in rows:
-                dims = [d.get("value", "") for d in row.get("dimensionValues") or []]
-                mets = [m.get("value", "") for m in row.get("metricValues") or []]
-
-                # Defensive — if GA returns fewer fields than we asked for,
-                # pad to avoid IndexError.
-                while len(dims) < len(DIMENSIONS):
-                    dims.append("")
-                while len(mets) < len(METRICS):
-                    mets.append("0")
-
-                date_str, landing_page, country, device_category, source, medium, page_referrer = dims[:7]
-
-                # Parse YYYYMMDD into a real DATE
-                try:
-                    parsed_date = datetime.strptime(date_str, "%Y%m%d").date()
-                except ValueError:
-                    continue  # skip bad date rows; shouldn't happen
-
-                llm_label = llm_referrer_label(source, page_referrer)
-
-                cur.execute(
-                    """
-                    INSERT INTO ga_sessions_daily (
-                        property_id, date, landing_page, country, device_category,
-                        session_source, session_medium, session_referrer,
-                        sessions, engaged_sessions, key_events,
-                        total_users, active_users,
-                        average_session_duration, bounce_rate,
-                        is_llm_referrer, llm_referrer_label, last_synced_at
-                    ) VALUES (
-                        %s, %s, %s, %s, %s,
-                        %s, %s, %s,
-                        %s, %s, %s,
-                        %s, %s,
-                        %s, %s,
-                        %s, %s, now()
-                    )
-                    ON CONFLICT (property_id, date, landing_page, country, device_category,
-                                 session_source, session_medium, session_referrer)
-                    DO UPDATE SET
-                        sessions                 = EXCLUDED.sessions,
-                        engaged_sessions         = EXCLUDED.engaged_sessions,
-                        key_events               = EXCLUDED.key_events,
-                        total_users              = EXCLUDED.total_users,
-                        active_users             = EXCLUDED.active_users,
-                        average_session_duration = EXCLUDED.average_session_duration,
-                        bounce_rate              = EXCLUDED.bounce_rate,
-                        is_llm_referrer          = EXCLUDED.is_llm_referrer,
-                        llm_referrer_label       = EXCLUDED.llm_referrer_label,
-                        last_synced_at           = now()
-                    """,
-                    (
-                        property_id, parsed_date, landing_page, country, device_category,
-                        source, medium, page_referrer,
-                        _safe_int(mets[0]), _safe_int(mets[1]), _safe_int(mets[2]),
-                        _safe_int(mets[3]), _safe_int(mets[4]),
-                        _safe_float(mets[5]), _safe_float(mets[6]),
-                        bool(llm_label), llm_label,
-                    ),
-                )
-            conn.commit()
-
-    def _rollup_landing_pages(self, property_id: str, start_date: date, end_date: date) -> None:
-        """Pre-aggregate (date × landing_page × llm_referrer_label) from the
-        fact table into ga_landing_pages_daily. Lightweight — the dash3
-        table queries this rolled-up table, not the full cube."""
-        with get_pg_conn() as conn:
-            cur = conn.cursor()
-            # Wipe + reinsert the affected window. Idempotent and simple;
-            # if the cube grew large we'd switch to per-row UPSERT.
-            cur.execute(
-                """
-                DELETE FROM ga_landing_pages_daily
-                WHERE property_id = %s AND date BETWEEN %s AND %s
-                """,
-                (property_id, start_date, end_date),
-            )
-            cur.execute(
-                """
-                INSERT INTO ga_landing_pages_daily
-                    (property_id, date, landing_page, llm_referrer_label,
-                     sessions, engaged_sessions, key_events, average_session_duration,
-                     last_synced_at)
-                SELECT
-                    property_id, date, landing_page, llm_referrer_label,
-                    SUM(sessions), SUM(engaged_sessions), SUM(key_events),
-                    CASE WHEN SUM(sessions) > 0
-                         THEN SUM(average_session_duration * sessions) / SUM(sessions)
-                         ELSE 0 END,
-                    now()
-                FROM ga_sessions_daily
-                WHERE property_id = %s AND date BETWEEN %s AND %s
-                GROUP BY property_id, date, landing_page, llm_referrer_label
-                """,
-                (property_id, start_date, end_date),
-            )
-            conn.commit()
-
-    def _update_sync_state(self, payload: dict[str, Any]) -> None:
-        with get_pg_conn() as conn:
-            cur = conn.cursor()
-            cur.execute(
-                """
-                INSERT INTO ga_sync_state (key, value, updated_at)
-                VALUES ('last_sync', %s::jsonb, now())
-                ON CONFLICT (key) DO UPDATE SET
-                    value = EXCLUDED.value,
-                    updated_at = now()
-                """,
-                (json.dumps(payload),),
-            )
-            conn.commit()
-
-    @staticmethod
-    def _batches(rows, size):
-        for i in range(0, len(rows), size):
-            yield rows[i:i + size]
+            written += store.replace_days(cur, report.table, rows, property_id, start, end)
+            store.save_state(cur, key, {**state, "synced_to": end.isoformat(),
+                                        "completed_at": datetime.now(timezone.utc).isoformat()})
+        heartbeat(progress={"report": report.name, "synced_to": end.isoformat(), "rows_written": written})
+        start = end + timedelta(days=1)
+    return written, True
 
 
-# ── Helpers ────────────────────────────────────────────────────────────────
+def _table_rows(report: Report, property_id: str, google_rows: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Google's rows as table rows. Values that are the same once shortened are
+    added up; averages are weighted by sessions."""
+    merged: dict[tuple, dict[str, Any]] = {}
+    for source in google_rows:
+        dimensions = {column: source[name][:MAX_TEXT] for name, column in report.dimensions.items()}
+        try:
+            dimensions["date"] = datetime.strptime(dimensions["date"], "%Y%m%d").date()
+        except ValueError:
+            continue      # Google's "(other)" row, which belongs to no day
+        counts = {column: round(_number(source[name])) for name, column in report.counts.items()}
+        averages = {column: _number(source[name]) for name, column in report.averages.items()}
+        row = merged.setdefault(tuple(dimensions.values()), {
+            "property_id": property_id, **dimensions, **dict.fromkeys(counts, 0), **dict.fromkeys(averages, 0.0)})
+        sessions = row["sessions"] + counts["sessions"]
+        for column, value in averages.items():
+            if sessions:
+                row[column] = (row[column] * row["sessions"] + value * counts["sessions"]) / sessions
+        for column, value in counts.items():
+            row[column] += value
+    return [{**row, **report.derive(row)} for row in merged.values()]
 
 
-def _safe_int(value: Any) -> int:
-    try:
-        return int(float(value))
-    except (TypeError, ValueError):
-        return 0
-
-
-def _safe_float(value: Any) -> float:
+def _number(value: str) -> float:
     try:
         return float(value)
-    except (TypeError, ValueError):
+    except ValueError:
         return 0.0
+
+
+def _set_organic_error(error: Exception | None) -> None:
+    with get_pg_conn() as conn:
+        cur = conn.cursor()
+        if error:
+            store.save_state(cur, store.ORGANIC_ERROR, {"error": str(error), "at": datetime.now(timezone.utc).isoformat()})
+        else:
+            store.delete_state(cur, store.ORGANIC_ERROR)
 
 
 if __name__ == "__main__":

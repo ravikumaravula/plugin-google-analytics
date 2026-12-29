@@ -1,25 +1,10 @@
 -- 001_ga_schema.sql
 --
--- Schema for plugin-google-analytics v0.1.0.
+--   ga_properties      GA4 properties the connected Google account can see
+--   ga_sessions_daily  visits per day and dimension tuple; behind every tab
+--   ga_sync_state      key/value: how far each property is synced
 --
--- Tracks GA4 traffic with a focus on LLM-referrer breakdown (dash1-3
--- mockups: LLM Sessions / Engaged / Key events / Avg session duration,
--- LLM-referrer table, landing pages by LLM referrer, country breakdown).
---
--- Storage shape:
---   ga_properties              — list of GA4 properties the operator's
---                                Google account has access to (populated
---                                after OAuth completes via /accountSummaries)
---   ga_oauth_state             — short-lived CSRF tokens for OAuth dance
---   ga_sessions_daily          — wide row per (date, property_id, dimension
---                                tuple). Single source of truth for the
---                                dashboards; pivoted in SQL at query time.
---   ga_landing_pages_daily     — daily landing-page × LLM-referrer rollup
---   ga_sync_state              — kv (last_sync_at, sync stats)
---
--- Tokens are stored via the SDK's encrypted credential layer
--- (set_credential), NOT in any of these tables. Plain plugin tables
--- never hold secrets.
+-- Google's tokens are not here: core stores them encrypted.
 
 -- ── GA properties (workspace structure) ─────────────────────────────────────
 
@@ -38,23 +23,8 @@ CREATE INDEX IF NOT EXISTS idx_ga_properties_selected
     ON ga_properties (is_selected) WHERE is_selected;
 
 
--- ── OAuth state (short-lived CSRF tokens) ───────────────────────────────────
-
-CREATE TABLE IF NOT EXISTS ga_oauth_state (
-    state_token      TEXT PRIMARY KEY,
-    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-    user_identity    TEXT
-);
-
-CREATE INDEX IF NOT EXISTS idx_ga_oauth_state_created
-    ON ga_oauth_state (created_at);
-
-
 -- ── Daily session metrics (the core fact table) ────────────────────────────
--- Rows are wide: each row is a unique (date, property, dimension-tuple).
--- Dimensions chosen to match the dashboard filter chips:
--- landing_page · country · device_category · session_source / referrer.
--- Rolling up to KPI cards is GROUP BY date.
+-- One row per property, day, page, country, device, source and medium.
 
 CREATE TABLE IF NOT EXISTS ga_sessions_daily (
     property_id            TEXT NOT NULL,
@@ -64,7 +34,7 @@ CREATE TABLE IF NOT EXISTS ga_sessions_daily (
     device_category        TEXT NOT NULL DEFAULT '',
     session_source         TEXT NOT NULL DEFAULT '',
     session_medium         TEXT NOT NULL DEFAULT '',
-    session_referrer       TEXT NOT NULL DEFAULT '',
+    session_referrer       TEXT NOT NULL DEFAULT '',  -- no longer filled, see TRAFFIC in src/google_analytics_sync.py
 
     -- Metrics (GA4 names)
     sessions               INTEGER NOT NULL DEFAULT 0,
@@ -87,28 +57,6 @@ CREATE INDEX IF NOT EXISTS idx_ga_sessions_daily_date
     ON ga_sessions_daily (property_id, date DESC);
 CREATE INDEX IF NOT EXISTS idx_ga_sessions_daily_llm
     ON ga_sessions_daily (property_id, is_llm_referrer, date DESC) WHERE is_llm_referrer;
-
-
--- ── Landing page rollup (Drives the dash3 table) ───────────────────────────
--- Lighter than ga_sessions_daily — pre-aggregated to (date, page,
--- llm_referrer) so the dashboard table doesn't need to scan the full
--- fact table.
-
-CREATE TABLE IF NOT EXISTS ga_landing_pages_daily (
-    property_id              TEXT NOT NULL,
-    date                     DATE NOT NULL,
-    landing_page             TEXT NOT NULL,
-    llm_referrer_label       TEXT NOT NULL DEFAULT '',
-    sessions                 INTEGER NOT NULL DEFAULT 0,
-    engaged_sessions         INTEGER NOT NULL DEFAULT 0,
-    key_events               INTEGER NOT NULL DEFAULT 0,
-    average_session_duration NUMERIC(12, 4) NOT NULL DEFAULT 0,
-    last_synced_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
-    PRIMARY KEY (property_id, date, landing_page, llm_referrer_label)
-);
-
-CREATE INDEX IF NOT EXISTS idx_ga_landing_pages_daily_date
-    ON ga_landing_pages_daily (property_id, date DESC);
 
 
 -- ── Sync state (kv) ─────────────────────────────────────────────────────────

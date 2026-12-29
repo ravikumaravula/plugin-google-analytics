@@ -8,21 +8,58 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 (Draft your CHANGELOG entry here BEFORE writing code. See `PLAN.md` for the SOP.)
 
-## [0.2.2] — Security: admin-only actions
+## [0.2.2] — New tabs with period and AI filters, correct numbers, admin-only actions
 
 ### Required operator action
 
+- **Click "Trust this plugin" again**, because its components changed. The tabs stay empty until you do.
+- **Run a sync.** It loads about six months once more, with the corrected numbers.
 - **Use a NousViz core that supports `step_up` on plugin routes (B348).** That is core `main` today, or v1.2.0 once released. Core v1.1.0 and older ignore it, so the admin-only rule below is **not fully enforced** there. The plugin still installs and works on them.
+- **Redirect URL:** nothing to do if yours is `https://<your NousViz address>/api/oauth/callback/google-analytics`, as on nousviz.online. If you use a different one, enter it as **Custom redirect URL** in Settings: the old Redirect URI setting is no longer read.
 
-### Security
+### Added
 
-- **Connect with Google, Run sync, choosing a property and Refresh from Google now need an admin.** Before, any signed-in user, including viewers, could call them. Admins are asked for their password if they haven't entered it in the last 5 minutes. API keys can no longer call these actions. Scheduled syncs are not affected.
-- **Error details stay in the server log.** Failed actions show a short message instead of raw database or Google errors.
-- **New Google connections ask only for read access to Analytics.** They no longer pick up other permissions granted earlier to the same Google Cloud app. Existing connections keep their scopes until you reconnect.
+- **Period filter** (7, 28 or 90 days) on every report, compared with the same number of days before.
+- **Traffic filter** (All, AI, Non-AI, and Organic search on Landing Pages). Your choice stays when you change tab.
+- **Overview tab**, with AI traffic next to all other traffic, and **What changed**: the pages and sources with the biggest rises and drops.
+- **Pages to work on** on Landing Pages: which pages people leave quickly, where they stay but don't act, and which deserve more visitors. It replaces the bubble chart of AI landing pages.
+- **AI visitors compared with everyone else** on AI Traffic.
+- **Demo data** for a local NousViz: `demo/load.py`, see the README.
+- Sources are split by medium, so Google ads (`cpc`) and Google search (`organic`) are separate rows.
+- **Setup tab** with the five steps in order. It shows the redirect URL to paste into Google Cloud, with a Copy button, and warns if Google won't accept that address.
+- Sortable tables, and more AI assistants: DeepSeek, Grok, Meta AI and Mistral.
+
+### Changed
+
+- **Tabs are now Overview, AI Traffic, Landing Pages, Audience and Setup.** They replace Property, LLM Traffic, Non-LLM Traffic, Demographics and Organic Pages. Links to the old tabs no longer work.
+- **The tabs no longer work in NousViz shared links**, which can't show a plugin's own components.
+- **Connect with Google works out the redirect URL by itself.** There is no Redirect URI to fill in, and the `nousviz.online` default is gone.
+- Returning visitors are now a share of sessions, not of users.
+- The first sync of a property loads about six months instead of 90 days. A stopped sync continues where it was.
 
 ### Fixed
 
+- **Bounce rate was 100 times too low** (0.4% instead of 40%).
+- **Sessions could be counted more than once**, because Google's report was split by previous page. Expect lower, correct totals.
+- **Switching property mixed the data of both**, and loaded only a week for the new one.
+- Sources were matched on part of their name, so `thankyou.com` counted as You.com.
+- Large sites lost every row past 100,000. Rows that Google later corrected stayed next to the new ones.
+- Temporary Google errors stopped the sync; it now tries again.
+- Choosing a property that no longer exists cleared the selection.
 - `health-check` reports the installed version from `plugin.yaml`; it was stuck on `0.2.0`.
+
+### Removed
+
+- User totals: they counted the same person more than once.
+- The tiles with the number of countries and of engaged sessions. Engagement rate shows the same as a share.
+- The plugin's own Run sync button on the Settings tab, next to core's. Use Sync Now there, or Run sync on Setup. Who may start a sync is now core's own permission.
+
+### Security
+
+- **Connect with Google, choosing a property and Refresh from Google now need an admin.** Before, any signed-in user, including viewers, could call them. Admins are asked for their password if they haven't entered it in the last 5 minutes. API keys can no longer call these actions.
+- **The Client Secret is hidden while you type it** on the Settings tab. It was already stored encrypted.
+- **Error details stay in the server log.** Failed actions show a short message instead of raw database or Google errors.
+- **New Google connections ask only for read access to Analytics.** They no longer pick up other permissions granted earlier to the same Google Cloud app. Existing connections keep their scopes until you reconnect.
 
 ---
 

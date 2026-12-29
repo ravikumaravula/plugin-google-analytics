@@ -1,0 +1,11 @@
+name: landing_pages
+label: Landing Pages
+description: How every landing page performs, for all, AI, non-AI or organic search traffic.
+hide_period: true
+
+panels:
+  - id: landing_pages
+    type: custom
+    component: GoogleAnalyticsReport
+    config:
+      view: pages

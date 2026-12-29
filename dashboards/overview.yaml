@@ -1,0 +1,11 @@
+name: overview
+label: Overview
+description: Sessions, engagement and key events, and how much of it comes from AI assistants.
+hide_period: true
+
+panels:
+  - id: overview
+    type: custom
+    component: GoogleAnalyticsReport
+    config:
+      view: overview

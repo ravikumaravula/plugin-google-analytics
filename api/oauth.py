@@ -1,145 +1,51 @@
-"""
-api/oauth.py — Plugin-side OAuth callback handler.
+"""Google's callback, declared as `oauth.callback_handler` in plugin.yaml.
 
-NousViz core's public OAuth callback (B312, core v0.10.3+) at
-`GET /api/oauth/callback/google-analytics` lives in core, not this
-plugin. Core validates the state token (single-use, slug-bound, 10-min
-TTL, hashed), then imports the dotted path declared in
-`plugin.yaml -> oauth.callback_handler` and calls the function below
-with `(code, user_id)`.
-
-Return value: an OAuthCallbackResult whose `credentials` dict is stored
-in core's encrypted credentials table for this plugin. Sync reads back
-with `nousviz_sdk.get_credential(PLUGIN_SLUG, "<key>")`.
-
-Side effect: we also fetch /accountSummaries from GA's Admin API and
-upsert into `ga_properties` so the property dropdown on Settings is
-populated by the time the operator's browser lands back on the page.
-If that fetch fails, we still return credentials successfully — the
-operator can re-fetch via the `/properties` route later.
-
-Failure UX is owned by core: any exception raised here results in a
-302 to the `return_to` URL with `?oauth_error=handler_failed`. The
-exception text is logged server-side only — don't depend on the URL
-carrying provider error text.
+Core receives Google's redirect at /api/oauth/callback/google-analytics,
+checks the state token and calls `handle_callback`. It then encrypts and
+stores the credentials returned here, and sends the browser to the Setup tab.
+If this raises, the browser gets `?oauth_error=handler_failed` and only the
+server log has the reason.
 """
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
-from typing import Any
 
-from nousviz_sdk import get_credential, get_pg_conn, log_event
+from nousviz_sdk import get_pg_conn, log_event
 from nousviz_sdk.oauth import OAuthCallbackResult
-from nousviz_sdk.settings import get_connection_field
+from nousviz_sdk.settings import get_setting
 
+_SRC = Path(__file__).resolve().parent.parent / "src"
+if str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
 
-# Make src/ importable so we can pull in the slug-prefixed Google
-# Analytics client without colliding with sibling plugins (G-1).
-_PLUGIN_SRC = Path(__file__).resolve().parent.parent / "src"
-if str(_PLUGIN_SRC) not in sys.path:
-    sys.path.insert(0, str(_PLUGIN_SRC))
-
-
-PLUGIN_SLUG = "google-analytics"
+import google_analytics_auth as auth  # noqa: E402
+import google_analytics_client as google  # noqa: E402
+import google_analytics_store as store  # noqa: E402
 
 
 def handle_callback(code: str, user_id: str) -> OAuthCallbackResult:
-    from google_analytics_client import (
-        AdminClient,
-        GoogleAnalyticsError,
-        exchange_code_for_tokens,
-    )
+    client_id, client_secret = auth.client_credentials()
+    redirect_uri = get_setting(auth.PLUGIN_SLUG, auth.redirect_setting_key(user_id))
+    if not redirect_uri:
+        raise RuntimeError("Redirect URL missing: this sign-in was not started with Connect with Google.")
 
-    client_id     = get_connection_field(PLUGIN_SLUG, "client_id")
-    client_secret = get_credential(PLUGIN_SLUG, "client_secret")
-    redirect_uri  = get_connection_field(PLUGIN_SLUG, "redirect_uri")
-    if not client_id or not client_secret or not redirect_uri:
-        raise RuntimeError(
-            "OAuth client_id / client_secret / redirect_uri missing — "
-            "save them on the Settings tab before clicking Connect with Google."
-        )
+    tokens = google.exchange_code_for_tokens(
+        code=code, client_id=client_id, client_secret=client_secret, redirect_uri=redirect_uri)
+    if not tokens.get("refresh_token"):
+        raise RuntimeError("Google did not return a refresh token. Connect with Google again.")
 
-    tokens = exchange_code_for_tokens(
-        code=code,
-        client_id=client_id,
-        client_secret=client_secret,
-        redirect_uri=redirect_uri,
-    )
-
-    refresh_token = tokens.get("refresh_token") or ""
-    access_token  = tokens.get("access_token") or ""
-    if not refresh_token:
-        # Google only returns refresh_token on first consent with
-        # access_type=offline + prompt=consent. The plugin's auth URL
-        # asks for both, so absence here means Google rejected something
-        # silently — surface as handler_failed.
-        raise RuntimeError(
-            "Google did not return a refresh_token. Re-consent with "
-            "access_type=offline + prompt=consent."
-        )
-
-    # Fetch property list so the Settings dropdown is populated by the
-    # time the operator's browser lands on /plugin/google-analytics/settings.
-    # Non-fatal — the /properties route can re-fetch later if this fails.
-    if access_token:
-        try:
-            summaries = AdminClient(access_token=access_token).list_account_summaries()
-            _store_account_summaries(summaries)
-        except GoogleAnalyticsError as e:
-            log_event(
-                "warning",
-                "OAuth callback fetched tokens but accountSummaries failed",
-                detail={"error": str(e), "status": e.status_code, "user_id": user_id},
-            )
-
-    log_event("info", "OAuth dance completed via core callback", detail={"user_id": user_id})
+    # So that the property list is there when the browser returns. The user can
+    # also load it with Refresh from Google, so a failure doesn't stop the sign-in.
+    try:
+        summaries = google.list_account_summaries(tokens["access_token"])
+        with get_pg_conn() as conn:
+            store.save_properties(conn.cursor(), summaries)
+    except google.GoogleAnalyticsError as exc:
+        log_event("warning", "Connected to Google, but the property list failed", detail={"error": str(exc)})
 
     return OAuthCallbackResult(
-        credentials={
-            "google_refresh_token": refresh_token,
-            "google_access_token":  access_token,
-            "google_scope":         tokens.get("scope", ""),
-        },
+        credentials={"google_refresh_token": tokens["refresh_token"], "google_scope": tokens.get("scope", "")},
         credential_type="oauth2",
     )
-
-
-def _store_account_summaries(summaries: list[dict[str, Any]]) -> None:
-    """Walk /accountSummaries response, upsert ga_properties rows.
-    Mirrors the helper that used to live in api/routes.py before B312
-    pulled callback intake into core."""
-    with get_pg_conn() as conn:
-        cur = conn.cursor()
-        for acc in summaries:
-            account_id   = acc.get("name", "").replace("accountSummaries/", "")
-            account_name = acc.get("displayName", "")
-            for prop in acc.get("propertySummaries") or []:
-                prop_full = prop.get("property", "")
-                prop_id   = prop_full.replace("properties/", "")
-                if not prop_id:
-                    continue
-                cur.execute(
-                    """
-                    INSERT INTO ga_properties
-                        (property_id, account_id, account_name, property_name,
-                         raw_data, last_synced_at)
-                    VALUES (%s, %s, %s, %s, %s::jsonb, now())
-                    ON CONFLICT (property_id) DO UPDATE SET
-                        account_id     = EXCLUDED.account_id,
-                        account_name   = EXCLUDED.account_name,
-                        property_name  = EXCLUDED.property_name,
-                        raw_data       = EXCLUDED.raw_data,
-                        last_synced_at = now()
-                    """,
-                    (
-                        prop_id,
-                        account_id,
-                        account_name,
-                        prop.get("displayName", ""),
-                        json.dumps(prop),
-                    ),
-                )
-        conn.commit()

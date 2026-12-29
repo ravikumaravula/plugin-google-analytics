@@ -941,7 +941,7 @@ var require_react_is_development = __commonJS({
         var ContextProvider = REACT_PROVIDER_TYPE;
         var Element = REACT_ELEMENT_TYPE;
         var ForwardRef = REACT_FORWARD_REF_TYPE;
-        var Fragment = REACT_FRAGMENT_TYPE;
+        var Fragment4 = REACT_FRAGMENT_TYPE;
         var Lazy = REACT_LAZY_TYPE;
         var Memo = REACT_MEMO_TYPE;
         var Portal = REACT_PORTAL_TYPE;
@@ -1009,7 +1009,7 @@ var require_react_is_development = __commonJS({
         exports.ContextProvider = ContextProvider;
         exports.Element = Element;
         exports.ForwardRef = ForwardRef;
-        exports.Fragment = Fragment;
+        exports.Fragment = Fragment4;
         exports.Lazy = Lazy;
         exports.Memo = Memo;
         exports.Portal = Portal;
@@ -2876,16 +2876,16 @@ var require_shortOut = __commonJS({
     var HOT_SPAN = 16;
     var nativeNow = Date.now;
     function shortOut(func) {
-      var count = 0, lastCalled = 0;
+      var count2 = 0, lastCalled = 0;
       return function() {
         var stamp = nativeNow(), remaining = HOT_SPAN - (stamp - lastCalled);
         lastCalled = stamp;
         if (remaining > 0) {
-          if (++count >= HOT_COUNT) {
+          if (++count2 >= HOT_COUNT) {
             return arguments[0];
           }
         } else {
-          count = 0;
+          count2 = 0;
         }
         return func.apply(void 0, arguments);
       };
@@ -4318,7 +4318,7 @@ var require_react_is_development2 = __commonJS({
         var ContextProvider = REACT_PROVIDER_TYPE;
         var Element = REACT_ELEMENT_TYPE;
         var ForwardRef = REACT_FORWARD_REF_TYPE;
-        var Fragment = REACT_FRAGMENT_TYPE;
+        var Fragment4 = REACT_FRAGMENT_TYPE;
         var Lazy = REACT_LAZY_TYPE;
         var Memo = REACT_MEMO_TYPE;
         var Portal = REACT_PORTAL_TYPE;
@@ -4377,7 +4377,7 @@ var require_react_is_development2 = __commonJS({
         exports.ContextProvider = ContextProvider;
         exports.Element = Element;
         exports.ForwardRef = ForwardRef;
-        exports.Fragment = Fragment;
+        exports.Fragment = Fragment4;
         exports.Lazy = Lazy;
         exports.Memo = Memo;
         exports.Portal = Portal;
@@ -5502,8 +5502,8 @@ var require_eventemitter3 = __commonJS({
   }
 });
 
-// LLMLandingPagesQuadrant.tsx
-import { useCallback as useCallback2, useEffect as useEffect4, useMemo as useMemo3, useState as useState4 } from "/api/widget-runtime/react.js";
+// GoogleAnalyticsReport.tsx
+import { useState as useState6 } from "/api/widget-runtime/react.js";
 
 // node_modules/recharts/es6/container/Surface.js
 import React from "/api/widget-runtime/react.js";
@@ -5629,37 +5629,6 @@ function findEntryInArray(ary, specifiedKey, specifiedValue) {
     return entry && (typeof specifiedKey === "function" ? specifiedKey(entry) : (0, import_get.default)(entry, specifiedKey)) === specifiedValue;
   });
 }
-var getLinearRegression = function getLinearRegression2(data) {
-  if (!data || !data.length) {
-    return null;
-  }
-  var len = data.length;
-  var xsum = 0;
-  var ysum = 0;
-  var xysum = 0;
-  var xxsum = 0;
-  var xmin = Infinity;
-  var xmax = -Infinity;
-  var xcurrent = 0;
-  var ycurrent = 0;
-  for (var i = 0; i < len; i++) {
-    xcurrent = data[i].cx || 0;
-    ycurrent = data[i].cy || 0;
-    xsum += xcurrent;
-    ysum += ycurrent;
-    xysum += xcurrent * ycurrent;
-    xxsum += xcurrent * xcurrent;
-    xmin = Math.min(xmin, xcurrent);
-    xmax = Math.max(xmax, xcurrent);
-  }
-  var a2 = len * xxsum !== xsum * xsum ? (len * xysum - xsum * ysum) / (len * xxsum - xsum * xsum) : 0;
-  return {
-    xmin,
-    xmax,
-    a: a2,
-    b: (ysum - a2 * xsum) / len
-  };
-};
 var compareValues = function compareValues2(a2, b) {
   if (isNumber(a2) && isNumber(b)) {
     return a2 - b;
@@ -6088,6 +6057,14 @@ function _objectWithoutPropertiesLoose(source, excluded) {
   }
   return target;
 }
+function _typeof2(o) {
+  "@babel/helpers - typeof";
+  return _typeof2 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+    return typeof o2;
+  } : function(o2) {
+    return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
+  }, _typeof2(o);
+}
 var REACT_BROWSER_EVENT_MAP = {
   click: "onClick",
   mousedown: "onMouseDown",
@@ -6168,6 +6145,9 @@ var SVG_TAGS = ["a", "altGlyph", "altGlyphDef", "altGlyphItem", "animate", "anim
 var isSvgElement = function isSvgElement2(child) {
   return child && child.type && (0, import_isString2.default)(child.type) && SVG_TAGS.indexOf(child.type) >= 0;
 };
+var hasClipDot = function hasClipDot2(dot) {
+  return dot && _typeof2(dot) === "object" && "clipDot" in dot;
+};
 var isValidSpreadableProp = function isValidSpreadableProp2(property, key, includeEvents, svgElementType) {
   var _FilteredElementKeyMa;
   var matchingElementTypeKeys = (_FilteredElementKeyMa = FilteredElementKeyMap === null || FilteredElementKeyMap === void 0 ? void 0 : FilteredElementKeyMap[svgElementType]) !== null && _FilteredElementKeyMa !== void 0 ? _FilteredElementKeyMa : [];
@@ -6197,17 +6177,17 @@ var isChildrenEqual = function isChildrenEqual2(nextChildren, prevChildren) {
   if (nextChildren === prevChildren) {
     return true;
   }
-  var count = Children.count(nextChildren);
-  if (count !== Children.count(prevChildren)) {
+  var count2 = Children.count(nextChildren);
+  if (count2 !== Children.count(prevChildren)) {
     return false;
   }
-  if (count === 0) {
+  if (count2 === 0) {
     return true;
   }
-  if (count === 1) {
+  if (count2 === 1) {
     return isSingleChildEqual(Array.isArray(nextChildren) ? nextChildren[0] : nextChildren, Array.isArray(prevChildren) ? prevChildren[0] : prevChildren);
   }
-  for (var i = 0; i < count; i++) {
+  for (var i = 0; i < count2; i++) {
     var nextChild = nextChildren[i];
     var prevChild = prevChildren[i];
     if (Array.isArray(nextChild) || Array.isArray(prevChild)) {
@@ -6388,20 +6368,20 @@ import React4, { PureComponent } from "/api/widget-runtime/react.js";
 
 // node_modules/recharts/es6/util/LogUtils.js
 var isDev = true;
-var warn = function warn2(condition, format2) {
+var warn = function warn2(condition, format3) {
   for (var _len = arguments.length, args = new Array(_len > 2 ? _len - 2 : 0), _key = 2; _key < _len; _key++) {
     args[_key - 2] = arguments[_key];
   }
   if (isDev && typeof console !== "undefined" && console.warn) {
-    if (format2 === void 0) {
+    if (format3 === void 0) {
       console.warn("LogUtils requires an error message argument");
     }
     if (!condition) {
-      if (format2 === void 0) {
+      if (format3 === void 0) {
         console.warn("Minified exception occurred; use the non-minified dev environment for the full error message and additional helpful warnings.");
       } else {
         var argIndex = 0;
-        console.warn(format2.replace(/%s/g, function() {
+        console.warn(format3.replace(/%s/g, function() {
           return args[argIndex++];
         }));
       }
@@ -7377,13 +7357,13 @@ function wiggle_default(series, order) {
 }
 
 // node_modules/recharts/es6/shape/Symbols.js
-function _typeof2(o) {
+function _typeof3(o) {
   "@babel/helpers - typeof";
-  return _typeof2 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof3 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof2(o);
+  }, _typeof3(o);
 }
 var _excluded5 = ["type", "size", "sizeType"];
 function _extends3() {
@@ -7432,14 +7412,14 @@ function _defineProperty(obj, key, value) {
 }
 function _toPropertyKey(t) {
   var i = _toPrimitive(t, "string");
-  return "symbol" == _typeof2(i) ? i : i + "";
+  return "symbol" == _typeof3(i) ? i : i + "";
 }
 function _toPrimitive(t, r2) {
-  if ("object" != _typeof2(t) || !t) return t;
+  if ("object" != _typeof3(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof2(i)) return i;
+    if ("object" != _typeof3(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -7536,13 +7516,13 @@ var Symbols = function Symbols2(_ref) {
 Symbols.registerSymbol = registerSymbol;
 
 // node_modules/recharts/es6/component/DefaultLegendContent.js
-function _typeof3(o) {
+function _typeof4(o) {
   "@babel/helpers - typeof";
-  return _typeof3 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof4 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof3(o);
+  }, _typeof4(o);
 }
 function _extends4() {
   _extends4 = Object.assign ? Object.assign.bind() : function(target) {
@@ -7603,7 +7583,7 @@ function _callSuper(t, o, e) {
   return o = _getPrototypeOf(o), _possibleConstructorReturn(t, _isNativeReflectConstruct() ? Reflect.construct(o, e || [], _getPrototypeOf(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn(self2, call) {
-  if (call && (_typeof3(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof4(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -7622,12 +7602,12 @@ function _isNativeReflectConstruct() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf(o) {
-  _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf(o);
@@ -7641,7 +7621,7 @@ function _inherits(subClass, superClass) {
   if (superClass) _setPrototypeOf(subClass, superClass);
 }
 function _setPrototypeOf(o, p) {
-  _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -7658,14 +7638,14 @@ function _defineProperty2(obj, key, value) {
 }
 function _toPropertyKey2(t) {
   var i = _toPrimitive2(t, "string");
-  return "symbol" == _typeof3(i) ? i : i + "";
+  return "symbol" == _typeof4(i) ? i : i + "";
 }
 function _toPrimitive2(t, r2) {
-  if ("object" != _typeof3(t) || !t) return t;
+  if ("object" != _typeof4(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof3(i)) return i;
+    if ("object" != _typeof4(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -7834,13 +7814,13 @@ function getUniqPayload(payload, option, defaultUniqBy3) {
 }
 
 // node_modules/recharts/es6/component/Legend.js
-function _typeof4(o) {
+function _typeof5(o) {
   "@babel/helpers - typeof";
-  return _typeof4 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof5 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof4(o);
+  }, _typeof5(o);
 }
 var _excluded6 = ["ref"];
 function ownKeys3(e, r2) {
@@ -7888,7 +7868,7 @@ function _callSuper2(t, o, e) {
   return o = _getPrototypeOf2(o), _possibleConstructorReturn2(t, _isNativeReflectConstruct2() ? Reflect.construct(o, e || [], _getPrototypeOf2(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn2(self2, call) {
-  if (call && (_typeof4(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof5(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -7907,12 +7887,12 @@ function _isNativeReflectConstruct2() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct2 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct2 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf2(o) {
-  _getPrototypeOf2 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf2 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf2(o);
@@ -7926,7 +7906,7 @@ function _inherits2(subClass, superClass) {
   if (superClass) _setPrototypeOf2(subClass, superClass);
 }
 function _setPrototypeOf2(o, p) {
-  _setPrototypeOf2 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf2 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -7943,14 +7923,14 @@ function _defineProperty3(obj, key, value) {
 }
 function _toPropertyKey3(t) {
   var i = _toPrimitive3(t, "string");
-  return "symbol" == _typeof4(i) ? i : i + "";
+  return "symbol" == _typeof5(i) ? i : i + "";
 }
 function _toPrimitive3(t, r2) {
-  if ("object" != _typeof4(t) || !t) return t;
+  if ("object" != _typeof5(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof4(i)) return i;
+    if ("object" != _typeof5(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -8151,13 +8131,13 @@ import React8, { PureComponent as PureComponent4 } from "/api/widget-runtime/rea
 var import_sortBy = __toESM(require_sortBy());
 var import_isNil3 = __toESM(require_isNil());
 import React6 from "/api/widget-runtime/react.js";
-function _typeof5(o) {
+function _typeof6(o) {
   "@babel/helpers - typeof";
-  return _typeof5 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof6 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof5(o);
+  }, _typeof6(o);
 }
 function _extends5() {
   _extends5 = Object.assign ? Object.assign.bind() : function(target) {
@@ -8248,14 +8228,14 @@ function _defineProperty4(obj, key, value) {
 }
 function _toPropertyKey4(t) {
   var i = _toPrimitive4(t, "string");
-  return "symbol" == _typeof5(i) ? i : i + "";
+  return "symbol" == _typeof6(i) ? i : i + "";
 }
 function _toPrimitive4(t, r2) {
-  if ("object" != _typeof5(t) || !t) return t;
+  if ("object" != _typeof6(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof5(i)) return i;
+    if ("object" != _typeof6(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -8353,13 +8333,13 @@ var DefaultTooltipContent = function DefaultTooltipContent2(props) {
 import React7, { PureComponent as PureComponent3 } from "/api/widget-runtime/react.js";
 
 // node_modules/recharts/es6/util/tooltip/translate.js
-function _typeof6(o) {
+function _typeof7(o) {
   "@babel/helpers - typeof";
-  return _typeof6 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof7 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof6(o);
+  }, _typeof7(o);
 }
 function _defineProperty5(obj, key, value) {
   key = _toPropertyKey5(key);
@@ -8372,14 +8352,14 @@ function _defineProperty5(obj, key, value) {
 }
 function _toPropertyKey5(t) {
   var i = _toPrimitive5(t, "string");
-  return "symbol" == _typeof6(i) ? i : i + "";
+  return "symbol" == _typeof7(i) ? i : i + "";
 }
 function _toPrimitive5(t, r2) {
-  if ("object" != _typeof6(t) || !t) return t;
+  if ("object" != _typeof7(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof6(i)) return i;
+    if ("object" != _typeof7(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -8468,13 +8448,13 @@ function getTooltipTranslate(_ref4) {
 }
 
 // node_modules/recharts/es6/component/TooltipBoundingBox.js
-function _typeof7(o) {
+function _typeof8(o) {
   "@babel/helpers - typeof";
-  return _typeof7 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof8 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof7(o);
+  }, _typeof8(o);
 }
 function ownKeys5(e, r2) {
   var t = Object.keys(e);
@@ -8521,7 +8501,7 @@ function _callSuper3(t, o, e) {
   return o = _getPrototypeOf3(o), _possibleConstructorReturn3(t, _isNativeReflectConstruct3() ? Reflect.construct(o, e || [], _getPrototypeOf3(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn3(self2, call) {
-  if (call && (_typeof7(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof8(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -8540,12 +8520,12 @@ function _isNativeReflectConstruct3() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct3 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct3 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf3(o) {
-  _getPrototypeOf3 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf3 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf3(o);
@@ -8559,7 +8539,7 @@ function _inherits3(subClass, superClass) {
   if (superClass) _setPrototypeOf3(subClass, superClass);
 }
 function _setPrototypeOf3(o, p) {
-  _setPrototypeOf3 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf3 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -8576,14 +8556,14 @@ function _defineProperty6(obj, key, value) {
 }
 function _toPropertyKey6(t) {
   var i = _toPrimitive6(t, "string");
-  return "symbol" == _typeof7(i) ? i : i + "";
+  return "symbol" == _typeof8(i) ? i : i + "";
 }
 function _toPrimitive6(t, r2) {
-  if ("object" != _typeof7(t) || !t) return t;
+  if ("object" != _typeof8(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof7(i)) return i;
+    if ("object" != _typeof8(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -8734,13 +8714,13 @@ var Global = {
 };
 
 // node_modules/recharts/es6/component/Tooltip.js
-function _typeof8(o) {
+function _typeof9(o) {
   "@babel/helpers - typeof";
-  return _typeof8 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof9 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof8(o);
+  }, _typeof9(o);
 }
 function ownKeys6(e, r2) {
   var t = Object.keys(e);
@@ -8787,7 +8767,7 @@ function _callSuper4(t, o, e) {
   return o = _getPrototypeOf4(o), _possibleConstructorReturn4(t, _isNativeReflectConstruct4() ? Reflect.construct(o, e || [], _getPrototypeOf4(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn4(self2, call) {
-  if (call && (_typeof8(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof9(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -8806,12 +8786,12 @@ function _isNativeReflectConstruct4() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct4 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct4 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf4(o) {
-  _getPrototypeOf4 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf4 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf4(o);
@@ -8825,7 +8805,7 @@ function _inherits4(subClass, superClass) {
   if (superClass) _setPrototypeOf4(subClass, superClass);
 }
 function _setPrototypeOf4(o, p) {
-  _setPrototypeOf4 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf4 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -8842,14 +8822,14 @@ function _defineProperty7(obj, key, value) {
 }
 function _toPropertyKey7(t) {
   var i = _toPrimitive7(t, "string");
-  return "symbol" == _typeof8(i) ? i : i + "";
+  return "symbol" == _typeof9(i) ? i : i + "";
 }
 function _toPrimitive7(t, r2) {
-  if ("object" != _typeof8(t) || !t) return t;
+  if ("object" != _typeof9(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof8(i)) return i;
+    if ("object" != _typeof9(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -8944,13 +8924,13 @@ _defineProperty7(Tooltip, "defaultProps", {
 // node_modules/recharts/es6/component/ResponsiveContainer.js
 var import_throttle = __toESM(require_throttle());
 import React9, { forwardRef, cloneElement, useState, useImperativeHandle, useRef, useEffect, useMemo, useCallback } from "/api/widget-runtime/react.js";
-function _typeof9(o) {
+function _typeof10(o) {
   "@babel/helpers - typeof";
-  return _typeof9 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof10 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof9(o);
+  }, _typeof10(o);
 }
 function ownKeys7(e, r2) {
   var t = Object.keys(e);
@@ -8984,14 +8964,14 @@ function _defineProperty8(obj, key, value) {
 }
 function _toPropertyKey8(t) {
   var i = _toPrimitive8(t, "string");
-  return "symbol" == _typeof9(i) ? i : i + "";
+  return "symbol" == _typeof10(i) ? i : i + "";
 }
 function _toPrimitive8(t, r2) {
-  if ("object" != _typeof9(t) || !t) return t;
+  if ("object" != _typeof10(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof9(i)) return i;
+    if ("object" != _typeof10(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -9157,13 +9137,13 @@ var import_isNil4 = __toESM(require_isNil());
 import React10, { useMemo as useMemo2 } from "/api/widget-runtime/react.js";
 
 // node_modules/recharts/es6/util/DOMUtils.js
-function _typeof10(o) {
+function _typeof11(o) {
   "@babel/helpers - typeof";
-  return _typeof10 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof11 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof10(o);
+  }, _typeof11(o);
 }
 function ownKeys8(e, r2) {
   var t = Object.keys(e);
@@ -9197,14 +9177,14 @@ function _defineProperty9(obj, key, value) {
 }
 function _toPropertyKey9(t) {
   var i = _toPrimitive9(t, "string");
-  return "symbol" == _typeof10(i) ? i : i + "";
+  return "symbol" == _typeof11(i) ? i : i + "";
 }
 function _toPrimitive9(t, r2) {
-  if ("object" != _typeof10(t) || !t) return t;
+  if ("object" != _typeof11(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof10(i)) return i;
+    if ("object" != _typeof11(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -9286,13 +9266,13 @@ var getOffset = function getOffset2(rect) {
 };
 
 // node_modules/recharts/es6/util/ReduceCSSCalc.js
-function _typeof11(o) {
+function _typeof12(o) {
   "@babel/helpers - typeof";
-  return _typeof11 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof12 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof11(o);
+  }, _typeof12(o);
 }
 function _slicedToArray3(arr, i) {
   return _arrayWithHoles3(arr) || _iterableToArrayLimit3(arr, i) || _unsupportedIterableToArray3(arr, i) || _nonIterableRest3();
@@ -9359,14 +9339,14 @@ function _createClass5(Constructor, protoProps, staticProps) {
 }
 function _toPropertyKey10(t) {
   var i = _toPrimitive10(t, "string");
-  return "symbol" == _typeof11(i) ? i : i + "";
+  return "symbol" == _typeof12(i) ? i : i + "";
 }
 function _toPrimitive10(t, r2) {
-  if ("object" != _typeof11(t) || !t) return t;
+  if ("object" != _typeof12(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof11(i)) return i;
+    if ("object" != _typeof12(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -9977,8 +9957,8 @@ function ascendingDefined(a2, b) {
 var e10 = Math.sqrt(50);
 var e5 = Math.sqrt(10);
 var e2 = Math.sqrt(2);
-function tickSpec(start, stop, count) {
-  const step = (stop - start) / Math.max(0, count), power = Math.floor(Math.log10(step)), error = step / Math.pow(10, power), factor = error >= e10 ? 10 : error >= e5 ? 5 : error >= e2 ? 2 : 1;
+function tickSpec(start, stop, count2) {
+  const step = (stop - start) / Math.max(0, count2), power = Math.floor(Math.log10(step)), error = step / Math.pow(10, power), factor = error >= e10 ? 10 : error >= e5 ? 5 : error >= e2 ? 2 : 1;
   let i1, i2, inc;
   if (power < 0) {
     inc = Math.pow(10, -power) / factor;
@@ -9994,14 +9974,14 @@ function tickSpec(start, stop, count) {
     if (i1 * inc < start) ++i1;
     if (i2 * inc > stop) --i2;
   }
-  if (i2 < i1 && 0.5 <= count && count < 2) return tickSpec(start, stop, count * 2);
+  if (i2 < i1 && 0.5 <= count2 && count2 < 2) return tickSpec(start, stop, count2 * 2);
   return [i1, i2, inc];
 }
-function ticks(start, stop, count) {
-  stop = +stop, start = +start, count = +count;
-  if (!(count > 0)) return [];
+function ticks(start, stop, count2) {
+  stop = +stop, start = +start, count2 = +count2;
+  if (!(count2 > 0)) return [];
   if (start === stop) return [start];
-  const reverse3 = stop < start, [i1, i2, inc] = reverse3 ? tickSpec(stop, start, count) : tickSpec(start, stop, count);
+  const reverse3 = stop < start, [i1, i2, inc] = reverse3 ? tickSpec(stop, start, count2) : tickSpec(start, stop, count2);
   if (!(i2 >= i1)) return [];
   const n = i2 - i1 + 1, ticks2 = new Array(n);
   if (reverse3) {
@@ -10013,13 +9993,13 @@ function ticks(start, stop, count) {
   }
   return ticks2;
 }
-function tickIncrement(start, stop, count) {
-  stop = +stop, start = +start, count = +count;
-  return tickSpec(start, stop, count)[2];
+function tickIncrement(start, stop, count2) {
+  stop = +stop, start = +start, count2 = +count2;
+  return tickSpec(start, stop, count2)[2];
 }
-function tickStep(start, stop, count) {
-  stop = +stop, start = +start, count = +count;
-  const reverse3 = stop < start, inc = reverse3 ? tickIncrement(stop, start, count) : tickIncrement(start, stop, count);
+function tickStep(start, stop, count2) {
+  stop = +stop, start = +start, count2 = +count2;
+  const reverse3 = stop < start, inc = reverse3 ? tickIncrement(stop, start, count2) : tickIncrement(start, stop, count2);
   return (reverse3 ? -1 : 1) * (inc < 0 ? 1 / -inc : inc);
 }
 
@@ -10466,10 +10446,10 @@ function color_formatHsl() {
 function color_formatRgb() {
   return this.rgb().formatRgb();
 }
-function color(format2) {
+function color(format3) {
   var m, l;
-  format2 = (format2 + "").trim().toLowerCase();
-  return (m = reHex.exec(format2)) ? (l = m[1].length, m = parseInt(m[1], 16), l === 6 ? rgbn(m) : l === 3 ? new Rgb(m >> 8 & 15 | m >> 4 & 240, m >> 4 & 15 | m & 240, (m & 15) << 4 | m & 15, 1) : l === 8 ? rgba(m >> 24 & 255, m >> 16 & 255, m >> 8 & 255, (m & 255) / 255) : l === 4 ? rgba(m >> 12 & 15 | m >> 8 & 240, m >> 8 & 15 | m >> 4 & 240, m >> 4 & 15 | m & 240, ((m & 15) << 4 | m & 15) / 255) : null) : (m = reRgbInteger.exec(format2)) ? new Rgb(m[1], m[2], m[3], 1) : (m = reRgbPercent.exec(format2)) ? new Rgb(m[1] * 255 / 100, m[2] * 255 / 100, m[3] * 255 / 100, 1) : (m = reRgbaInteger.exec(format2)) ? rgba(m[1], m[2], m[3], m[4]) : (m = reRgbaPercent.exec(format2)) ? rgba(m[1] * 255 / 100, m[2] * 255 / 100, m[3] * 255 / 100, m[4]) : (m = reHslPercent.exec(format2)) ? hsla(m[1], m[2] / 100, m[3] / 100, 1) : (m = reHslaPercent.exec(format2)) ? hsla(m[1], m[2] / 100, m[3] / 100, m[4]) : named.hasOwnProperty(format2) ? rgbn(named[format2]) : format2 === "transparent" ? new Rgb(NaN, NaN, NaN, 0) : null;
+  format3 = (format3 + "").trim().toLowerCase();
+  return (m = reHex.exec(format3)) ? (l = m[1].length, m = parseInt(m[1], 16), l === 6 ? rgbn(m) : l === 3 ? new Rgb(m >> 8 & 15 | m >> 4 & 240, m >> 4 & 15 | m & 240, (m & 15) << 4 | m & 15, 1) : l === 8 ? rgba(m >> 24 & 255, m >> 16 & 255, m >> 8 & 255, (m & 255) / 255) : l === 4 ? rgba(m >> 12 & 15 | m >> 8 & 240, m >> 8 & 15 | m >> 4 & 240, m >> 4 & 15 | m & 240, ((m & 15) << 4 | m & 15) / 255) : null) : (m = reRgbInteger.exec(format3)) ? new Rgb(m[1], m[2], m[3], 1) : (m = reRgbPercent.exec(format3)) ? new Rgb(m[1] * 255 / 100, m[2] * 255 / 100, m[3] * 255 / 100, 1) : (m = reRgbaInteger.exec(format3)) ? rgba(m[1], m[2], m[3], m[4]) : (m = reRgbaPercent.exec(format3)) ? rgba(m[1] * 255 / 100, m[2] * 255 / 100, m[3] * 255 / 100, m[4]) : (m = reHslPercent.exec(format3)) ? hsla(m[1], m[2] / 100, m[3] / 100, 1) : (m = reHslaPercent.exec(format3)) ? hsla(m[1], m[2] / 100, m[3] / 100, m[4]) : named.hasOwnProperty(format3) ? rgbn(named[format3]) : format3 === "transparent" ? new Rgb(NaN, NaN, NaN, 0) : null;
 }
 function rgbn(n) {
   return new Rgb(n >> 16 & 255, n >> 8 & 255, n & 255, 1);
@@ -11066,7 +11046,7 @@ function locale_default(locale3) {
     var prefix2 = (options && options.prefix !== void 0 ? options.prefix : "") + (symbol === "$" ? currencyPrefix : symbol === "#" && /[boxX]/.test(type) ? "0" + type.toLowerCase() : ""), suffix = (symbol === "$" ? currencySuffix : /[%p]/.test(type) ? percent : "") + (options && options.suffix !== void 0 ? options.suffix : "");
     var formatType = formatTypes_default[type], maybeSuffix = /[defgprs%]/.test(type);
     precision = precision === void 0 ? 6 : /[gprs]/.test(type) ? Math.max(1, Math.min(21, precision)) : Math.max(0, Math.min(20, precision));
-    function format2(value) {
+    function format3(value) {
       var valuePrefix = prefix2, valueSuffix = suffix, i, n, c2;
       if (type === "c") {
         valueSuffix = formatType(value) + valueSuffix;
@@ -11109,10 +11089,10 @@ function locale_default(locale3) {
       }
       return numerals(value);
     }
-    format2.toString = function() {
+    format3.toString = function() {
       return specifier + "";
     };
-    return format2;
+    return format3;
   }
   function formatPrefix2(specifier, value) {
     var e = Math.max(-8, Math.min(8, Math.floor(exponent_default(value) / 3))) * 3, k2 = Math.pow(10, -e), f = newFormat((specifier = formatSpecifier(specifier), specifier.type = "f", specifier), { suffix: prefixes[8 + e / 3] });
@@ -11159,8 +11139,8 @@ function precisionRound_default(step, max3) {
 }
 
 // node_modules/d3-scale/src/tickFormat.js
-function tickFormat(start, stop, count, specifier) {
-  var step = tickStep(start, stop, count), precision;
+function tickFormat(start, stop, count2, specifier) {
+  var step = tickStep(start, stop, count2), precision;
   specifier = formatSpecifier(specifier == null ? ",f" : specifier);
   switch (specifier.type) {
     case "s": {
@@ -11188,16 +11168,16 @@ function tickFormat(start, stop, count, specifier) {
 // node_modules/d3-scale/src/linear.js
 function linearish(scale) {
   var domain = scale.domain;
-  scale.ticks = function(count) {
+  scale.ticks = function(count2) {
     var d = domain();
-    return ticks(d[0], d[d.length - 1], count == null ? 10 : count);
+    return ticks(d[0], d[d.length - 1], count2 == null ? 10 : count2);
   };
-  scale.tickFormat = function(count, specifier) {
+  scale.tickFormat = function(count2, specifier) {
     var d = domain();
-    return tickFormat(d[0], d[d.length - 1], count == null ? 10 : count, specifier);
+    return tickFormat(d[0], d[d.length - 1], count2 == null ? 10 : count2, specifier);
   };
-  scale.nice = function(count) {
-    if (count == null) count = 10;
+  scale.nice = function(count2) {
+    if (count2 == null) count2 = 10;
     var d = domain();
     var i0 = 0;
     var i1 = d.length - 1;
@@ -11211,7 +11191,7 @@ function linearish(scale) {
       step = i0, i0 = i1, i1 = step;
     }
     while (maxIter-- > 0) {
-      step = tickIncrement(start, stop, count);
+      step = tickIncrement(start, stop, count2);
       if (step === prestep) {
         d[i0] = start;
         d[i1] = stop;
@@ -11320,7 +11300,7 @@ function loggish(transform) {
   scale.domain = function(_) {
     return arguments.length ? (domain(_), rescale()) : domain();
   };
-  scale.ticks = (count) => {
+  scale.ticks = (count2) => {
     const d = domain();
     let u = d[0];
     let v = d[d.length - 1];
@@ -11330,7 +11310,7 @@ function loggish(transform) {
     let j = logs(v);
     let k2;
     let t;
-    const n = count == null ? 10 : +count;
+    const n = count2 == null ? 10 : +count2;
     let z = [];
     if (!(base % 1) && j - i < n) {
       i = Math.floor(i), j = Math.ceil(j);
@@ -11356,15 +11336,15 @@ function loggish(transform) {
     }
     return r2 ? z.reverse() : z;
   };
-  scale.tickFormat = (count, specifier) => {
-    if (count == null) count = 10;
+  scale.tickFormat = (count2, specifier) => {
+    if (count2 == null) count2 = 10;
     if (specifier == null) specifier = base === 10 ? "s" : ",";
     if (typeof specifier !== "function") {
       if (!(base % 1) && (specifier = formatSpecifier(specifier)).precision == null) specifier.trim = true;
       specifier = format(specifier);
     }
-    if (count === Infinity) return specifier;
-    const k2 = Math.max(1, base * count / scale.ticks().length);
+    if (count2 === Infinity) return specifier;
+    const k2 = Math.max(1, base * count2 / scale.ticks().length);
     return (d) => {
       let i = d / pows(Math.round(logs(d)));
       if (i * base < base - 0.5) i *= base;
@@ -11590,7 +11570,7 @@ function threshold() {
 // node_modules/d3-time/src/interval.js
 var t0 = /* @__PURE__ */ new Date();
 var t1 = /* @__PURE__ */ new Date();
-function timeInterval(floori, offseti, count, field) {
+function timeInterval(floori, offseti, count2, field) {
   function interval(date2) {
     return floori(date2 = arguments.length === 0 ? /* @__PURE__ */ new Date() : /* @__PURE__ */ new Date(+date2)), date2;
   }
@@ -11634,11 +11614,11 @@ function timeInterval(floori, offseti, count, field) {
       }
     });
   };
-  if (count) {
+  if (count2) {
     interval.count = (start, end) => {
       t0.setTime(+start), t1.setTime(+end);
       floori(t0), floori(t1);
-      return Math.floor(count(t0, t1));
+      return Math.floor(count2(t0, t1));
     };
     interval.every = (step) => {
       step = Math.floor(step);
@@ -11880,7 +11860,7 @@ utcYear.every = (k2) => {
 var utcYears = utcYear.range;
 
 // node_modules/d3-time/src/ticks.js
-function ticker(year, month, week, day, hour, minute) {
+function ticker(year, month, week, day2, hour, minute) {
   const tickIntervals = [
     [second, 1, durationSecond],
     [second, 5, 5 * durationSecond],
@@ -11894,25 +11874,25 @@ function ticker(year, month, week, day, hour, minute) {
     [hour, 3, 3 * durationHour],
     [hour, 6, 6 * durationHour],
     [hour, 12, 12 * durationHour],
-    [day, 1, durationDay],
-    [day, 2, 2 * durationDay],
+    [day2, 1, durationDay],
+    [day2, 2, 2 * durationDay],
     [week, 1, durationWeek],
     [month, 1, durationMonth],
     [month, 3, 3 * durationMonth],
     [year, 1, durationYear]
   ];
-  function ticks2(start, stop, count) {
+  function ticks2(start, stop, count2) {
     const reverse3 = stop < start;
     if (reverse3) [start, stop] = [stop, start];
-    const interval = count && typeof count.range === "function" ? count : tickInterval(start, stop, count);
+    const interval = count2 && typeof count2.range === "function" ? count2 : tickInterval(start, stop, count2);
     const ticks3 = interval ? interval.range(start, +stop + 1) : [];
     return reverse3 ? ticks3.reverse() : ticks3;
   }
-  function tickInterval(start, stop, count) {
-    const target = Math.abs(stop - start) / count;
+  function tickInterval(start, stop, count2) {
+    const target = Math.abs(stop - start) / count2;
     const i = bisector(([, , step2]) => step2).right(tickIntervals, target);
-    if (i === tickIntervals.length) return year.every(tickStep(start / durationYear, stop / durationYear, count));
-    if (i === 0) return millisecond.every(Math.max(tickStep(start, stop, count), 1));
+    if (i === tickIntervals.length) return year.every(tickStep(start / durationYear, stop / durationYear, count2));
+    if (i === 0) return millisecond.every(Math.max(tickStep(start, stop, count2), 1));
     const [t, step] = tickIntervals[target / tickIntervals[i - 1][2] < tickIntervals[i][2] / target ? i - 1 : i];
     return t.every(step);
   }
@@ -12054,14 +12034,14 @@ function formatLocale(locale3) {
   utcFormats.c = newFormat(locale_dateTime, utcFormats);
   function newFormat(specifier, formats2) {
     return function(date2) {
-      var string = [], i = -1, j = 0, n = specifier.length, c2, pad2, format2;
+      var string = [], i = -1, j = 0, n = specifier.length, c2, pad2, format3;
       if (!(date2 instanceof Date)) date2 = /* @__PURE__ */ new Date(+date2);
       while (++i < n) {
         if (specifier.charCodeAt(i) === 37) {
           string.push(specifier.slice(j, i));
           if ((pad2 = pads[c2 = specifier.charAt(++i)]) != null) c2 = specifier.charAt(++i);
           else pad2 = c2 === "e" ? " " : "0";
-          if (format2 = formats2[c2]) c2 = format2(date2, pad2);
+          if (format3 = formats2[c2]) c2 = format3(date2, pad2);
           string.push(c2);
           j = i + 1;
         }
@@ -12072,7 +12052,7 @@ function formatLocale(locale3) {
   }
   function newParse(specifier, Z) {
     return function(string) {
-      var d = newDate(1900, void 0, 1), i = parseSpecifier(d, specifier, string += "", 0), week, day;
+      var d = newDate(1900, void 0, 1), i = parseSpecifier(d, specifier, string += "", 0), week, day2;
       if (i != string.length) return null;
       if ("Q" in d) return new Date(d.Q);
       if ("s" in d) return new Date(d.s * 1e3 + ("L" in d ? d.L : 0));
@@ -12083,15 +12063,15 @@ function formatLocale(locale3) {
         if (d.V < 1 || d.V > 53) return null;
         if (!("w" in d)) d.w = 1;
         if ("Z" in d) {
-          week = utcDate(newDate(d.y, 0, 1)), day = week.getUTCDay();
-          week = day > 4 || day === 0 ? utcMonday.ceil(week) : utcMonday(week);
+          week = utcDate(newDate(d.y, 0, 1)), day2 = week.getUTCDay();
+          week = day2 > 4 || day2 === 0 ? utcMonday.ceil(week) : utcMonday(week);
           week = utcDay.offset(week, (d.V - 1) * 7);
           d.y = week.getUTCFullYear();
           d.m = week.getUTCMonth();
           d.d = week.getUTCDate() + (d.w + 6) % 7;
         } else {
-          week = localDate(newDate(d.y, 0, 1)), day = week.getDay();
-          week = day > 4 || day === 0 ? timeMonday.ceil(week) : timeMonday(week);
+          week = localDate(newDate(d.y, 0, 1)), day2 = week.getDay();
+          week = day2 > 4 || day2 === 0 ? timeMonday.ceil(week) : timeMonday(week);
           week = timeDay.offset(week, (d.V - 1) * 7);
           d.y = week.getFullYear();
           d.m = week.getMonth();
@@ -12099,9 +12079,9 @@ function formatLocale(locale3) {
         }
       } else if ("W" in d || "U" in d) {
         if (!("w" in d)) d.w = "u" in d ? d.u % 7 : "W" in d ? 1 : 0;
-        day = "Z" in d ? utcDate(newDate(d.y, 0, 1)).getUTCDay() : localDate(newDate(d.y, 0, 1)).getDay();
+        day2 = "Z" in d ? utcDate(newDate(d.y, 0, 1)).getUTCDay() : localDate(newDate(d.y, 0, 1)).getDay();
         d.m = 0;
-        d.d = "W" in d ? (d.w + 6) % 7 + d.W * 7 - (day + 5) % 7 : d.w + d.U * 7 - (day + 6) % 7;
+        d.d = "W" in d ? (d.w + 6) % 7 + d.W * 7 - (day2 + 5) % 7 : d.w + d.U * 7 - (day2 + 6) % 7;
       }
       if ("Z" in d) {
         d.H += d.Z / 100 | 0;
@@ -12347,15 +12327,15 @@ function formatSeconds(d, p) {
   return pad(d.getSeconds(), p, 2);
 }
 function formatWeekdayNumberMonday(d) {
-  var day = d.getDay();
-  return day === 0 ? 7 : day;
+  var day2 = d.getDay();
+  return day2 === 0 ? 7 : day2;
 }
 function formatWeekNumberSunday(d, p) {
   return pad(timeSunday.count(timeYear(d) - 1, d), p, 2);
 }
 function dISO(d) {
-  var day = d.getDay();
-  return day >= 4 || day === 0 ? timeThursday(d) : timeThursday.ceil(d);
+  var day2 = d.getDay();
+  return day2 >= 4 || day2 === 0 ? timeThursday(d) : timeThursday.ceil(d);
 }
 function formatWeekNumberISO(d, p) {
   d = dISO(d);
@@ -12378,8 +12358,8 @@ function formatFullYear(d, p) {
   return pad(d.getFullYear() % 1e4, p, 4);
 }
 function formatFullYearISO(d, p) {
-  var day = d.getDay();
-  d = day >= 4 || day === 0 ? timeThursday(d) : timeThursday.ceil(d);
+  var day2 = d.getDay();
+  d = day2 >= 4 || day2 === 0 ? timeThursday(d) : timeThursday.ceil(d);
   return pad(d.getFullYear() % 1e4, p, 4);
 }
 function formatZone(d) {
@@ -12421,8 +12401,8 @@ function formatUTCWeekNumberSunday(d, p) {
   return pad(utcSunday.count(utcYear(d) - 1, d), p, 2);
 }
 function UTCdISO(d) {
-  var day = d.getUTCDay();
-  return day >= 4 || day === 0 ? utcThursday(d) : utcThursday.ceil(d);
+  var day2 = d.getUTCDay();
+  return day2 >= 4 || day2 === 0 ? utcThursday(d) : utcThursday.ceil(d);
 }
 function formatUTCWeekNumberISO(d, p) {
   d = UTCdISO(d);
@@ -12445,8 +12425,8 @@ function formatUTCFullYear(d, p) {
   return pad(d.getUTCFullYear() % 1e4, p, 4);
 }
 function formatUTCFullYearISO(d, p) {
-  var day = d.getUTCDay();
-  d = day >= 4 || day === 0 ? utcThursday(d) : utcThursday.ceil(d);
+  var day2 = d.getUTCDay();
+  d = day2 >= 4 || day2 === 0 ? utcThursday(d) : utcThursday.ceil(d);
   return pad(d.getUTCFullYear() % 1e4, p, 4);
 }
 function formatUTCZone() {
@@ -12494,11 +12474,11 @@ function date(t) {
 function number3(t) {
   return t instanceof Date ? +t : +/* @__PURE__ */ new Date(+t);
 }
-function calendar(ticks2, tickInterval, year, month, week, day, hour, minute, second2, format2) {
+function calendar(ticks2, tickInterval, year, month, week, day2, hour, minute, second2, format3) {
   var scale = continuous(), invert = scale.invert, domain = scale.domain;
-  var formatMillisecond = format2(".%L"), formatSecond = format2(":%S"), formatMinute = format2("%I:%M"), formatHour = format2("%I %p"), formatDay = format2("%a %d"), formatWeek = format2("%b %d"), formatMonth = format2("%B"), formatYear2 = format2("%Y");
+  var formatMillisecond = format3(".%L"), formatSecond = format3(":%S"), formatMinute = format3("%I:%M"), formatHour = format3("%I %p"), formatDay = format3("%a %d"), formatWeek = format3("%b %d"), formatMonth = format3("%B"), formatYear2 = format3("%Y");
   function tickFormat2(date2) {
-    return (second2(date2) < date2 ? formatMillisecond : minute(date2) < date2 ? formatSecond : hour(date2) < date2 ? formatMinute : day(date2) < date2 ? formatHour : month(date2) < date2 ? week(date2) < date2 ? formatDay : formatWeek : year(date2) < date2 ? formatMonth : formatYear2)(date2);
+    return (second2(date2) < date2 ? formatMillisecond : minute(date2) < date2 ? formatSecond : hour(date2) < date2 ? formatMinute : day2(date2) < date2 ? formatHour : month(date2) < date2 ? week(date2) < date2 ? formatDay : formatWeek : year(date2) < date2 ? formatMonth : formatYear2)(date2);
   }
   scale.invert = function(y2) {
     return new Date(invert(y2));
@@ -12510,8 +12490,8 @@ function calendar(ticks2, tickInterval, year, month, week, day, hour, minute, se
     var d = domain();
     return ticks2(d[0], d[d.length - 1], interval == null ? 10 : interval);
   };
-  scale.tickFormat = function(count, specifier) {
-    return specifier == null ? tickFormat2 : format2(specifier);
+  scale.tickFormat = function(count2, specifier) {
+    return specifier == null ? tickFormat2 : format3(specifier);
   };
   scale.nice = function(interval) {
     var d = domain();
@@ -12519,7 +12499,7 @@ function calendar(ticks2, tickInterval, year, month, week, day, hour, minute, se
     return interval ? domain(nice(d, interval)) : scale;
   };
   scale.copy = function() {
-    return copy(scale, calendar(ticks2, tickInterval, year, month, week, day, hour, minute, second2, format2));
+    return copy(scale, calendar(ticks2, tickInterval, year, month, week, day2, hour, minute, second2, format3));
   };
   return scale;
 }
@@ -13018,7 +12998,7 @@ function getNiceTickValuesFn(_ref3) {
   var _ref4 = _slicedToArray5(_ref3, 2), min3 = _ref4[0], max3 = _ref4[1];
   var tickCount = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 6;
   var allowDecimals = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : true;
-  var count = Math.max(tickCount, 2);
+  var count2 = Math.max(tickCount, 2);
   var _getValidInterval = getValidInterval([min3, max3]), _getValidInterval2 = _slicedToArray5(_getValidInterval, 2), cormin = _getValidInterval2[0], cormax = _getValidInterval2[1];
   if (cormin === -Infinity || cormax === Infinity) {
     var _values = cormax === Infinity ? [cormin].concat(_toConsumableArray2(range2(0, tickCount - 1).map(function() {
@@ -13031,7 +13011,7 @@ function getNiceTickValuesFn(_ref3) {
   if (cormin === cormax) {
     return getTickOfSingleValue(cormin, tickCount, allowDecimals);
   }
-  var _calculateStep = calculateStep(cormin, cormax, count, allowDecimals), step = _calculateStep.step, tickMin = _calculateStep.tickMin, tickMax = _calculateStep.tickMax;
+  var _calculateStep = calculateStep(cormin, cormax, count2, allowDecimals), step = _calculateStep.step, tickMin = _calculateStep.tickMin, tickMax = _calculateStep.tickMax;
   var values = arithmetic_default.rangeStep(tickMin, tickMax.add(new import_decimal2.default(0.1).mul(step)), step);
   return min3 > max3 ? reverse(values) : values;
 }
@@ -13039,7 +13019,7 @@ function getTickValuesFn(_ref5) {
   var _ref6 = _slicedToArray5(_ref5, 2), min3 = _ref6[0], max3 = _ref6[1];
   var tickCount = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 6;
   var allowDecimals = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : true;
-  var count = Math.max(tickCount, 2);
+  var count2 = Math.max(tickCount, 2);
   var _getValidInterval3 = getValidInterval([min3, max3]), _getValidInterval4 = _slicedToArray5(_getValidInterval3, 2), cormin = _getValidInterval4[0], cormax = _getValidInterval4[1];
   if (cormin === -Infinity || cormax === Infinity) {
     return [min3, max3];
@@ -13047,11 +13027,11 @@ function getTickValuesFn(_ref5) {
   if (cormin === cormax) {
     return getTickOfSingleValue(cormin, tickCount, allowDecimals);
   }
-  var step = getFormatStep(new import_decimal2.default(cormax).sub(cormin).div(count - 1), allowDecimals, 0);
+  var step = getFormatStep(new import_decimal2.default(cormax).sub(cormin).div(count2 - 1), allowDecimals, 0);
   var fn = compose(map2(function(n) {
     return new import_decimal2.default(cormin).add(new import_decimal2.default(n).mul(step)).toNumber();
   }), range2);
-  var values = fn(0, count).filter(function(entry) {
+  var values = fn(0, count2).filter(function(entry) {
     return entry >= cormin && entry <= cormax;
   });
   return min3 > max3 ? reverse(values) : values;
@@ -13066,8 +13046,8 @@ function getTickValuesFixedDomainFn(_ref7, tickCount) {
   if (cormin === cormax) {
     return [cormin];
   }
-  var count = Math.max(tickCount, 2);
-  var step = getFormatStep(new import_decimal2.default(cormax).sub(cormin).div(count - 1), allowDecimals, 0);
+  var count2 = Math.max(tickCount, 2);
+  var step = getFormatStep(new import_decimal2.default(cormax).sub(cormin).div(count2 - 1), allowDecimals, 0);
   var values = [].concat(_toConsumableArray2(arithmetic_default.rangeStep(new import_decimal2.default(cormin), new import_decimal2.default(cormax).sub(new import_decimal2.default(0.99).mul(step)), step)), [cormax]);
   return min3 > max3 ? reverse(values) : values;
 }
@@ -13095,13 +13075,13 @@ function invariant(condition, message) {
 
 // node_modules/recharts/es6/cartesian/ErrorBar.js
 var _excluded8 = ["offset", "layout", "width", "dataKey", "data", "dataPointFormatter", "xAxis", "yAxis"];
-function _typeof12(o) {
+function _typeof13(o) {
   "@babel/helpers - typeof";
-  return _typeof12 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof13 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof12(o);
+  }, _typeof13(o);
 }
 function _extends7() {
   _extends7 = Object.assign ? Object.assign.bind() : function(target) {
@@ -13210,7 +13190,7 @@ function _callSuper5(t, o, e) {
   return o = _getPrototypeOf5(o), _possibleConstructorReturn5(t, _isNativeReflectConstruct5() ? Reflect.construct(o, e || [], _getPrototypeOf5(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn5(self2, call) {
-  if (call && (_typeof12(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof13(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -13229,12 +13209,12 @@ function _isNativeReflectConstruct5() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct5 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct5 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf5(o) {
-  _getPrototypeOf5 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf5 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf5(o);
@@ -13248,7 +13228,7 @@ function _inherits5(subClass, superClass) {
   if (superClass) _setPrototypeOf5(subClass, superClass);
 }
 function _setPrototypeOf5(o, p) {
-  _setPrototypeOf5 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf5 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -13265,14 +13245,14 @@ function _defineProperty10(obj, key, value) {
 }
 function _toPropertyKey11(t) {
   var i = _toPrimitive11(t, "string");
-  return "symbol" == _typeof12(i) ? i : i + "";
+  return "symbol" == _typeof13(i) ? i : i + "";
 }
 function _toPrimitive11(t, r2) {
-  if ("object" != _typeof12(t) || !t) return t;
+  if ("object" != _typeof13(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof12(i)) return i;
+    if ("object" != _typeof13(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -13381,13 +13361,13 @@ _defineProperty10(ErrorBar, "defaultProps", {
 _defineProperty10(ErrorBar, "displayName", "ErrorBar");
 
 // node_modules/recharts/es6/util/getLegendProps.js
-function _typeof13(o) {
+function _typeof14(o) {
   "@babel/helpers - typeof";
-  return _typeof13 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof14 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof13(o);
+  }, _typeof14(o);
 }
 function ownKeys9(e, r2) {
   var t = Object.keys(e);
@@ -13421,14 +13401,14 @@ function _defineProperty11(obj, key, value) {
 }
 function _toPropertyKey12(t) {
   var i = _toPrimitive12(t, "string");
-  return "symbol" == _typeof13(i) ? i : i + "";
+  return "symbol" == _typeof14(i) ? i : i + "";
 }
 function _toPrimitive12(t, r2) {
-  if ("object" != _typeof13(t) || !t) return t;
+  if ("object" != _typeof14(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof13(i)) return i;
+    if ("object" != _typeof14(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -13481,13 +13461,13 @@ var getLegendProps = function getLegendProps2(_ref) {
 };
 
 // node_modules/recharts/es6/util/ChartUtils.js
-function _typeof14(o) {
+function _typeof15(o) {
   "@babel/helpers - typeof";
-  return _typeof14 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof15 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof14(o);
+  }, _typeof15(o);
 }
 function _toConsumableArray3(arr) {
   return _arrayWithoutHoles3(arr) || _iterableToArray3(arr) || _unsupportedIterableToArray8(arr) || _nonIterableSpread3();
@@ -13546,14 +13526,14 @@ function _defineProperty12(obj, key, value) {
 }
 function _toPropertyKey13(t) {
   var i = _toPrimitive13(t, "string");
-  return "symbol" == _typeof14(i) ? i : i + "";
+  return "symbol" == _typeof15(i) ? i : i + "";
 }
 function _toPrimitive13(t, r2) {
-  if ("object" != _typeof14(t) || !t) return t;
+  if ("object" != _typeof15(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof14(i)) return i;
+    if ("object" != _typeof15(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -14361,13 +14341,13 @@ var getTooltipItem = function getTooltipItem2(graphicalItem, payload) {
 };
 
 // node_modules/recharts/es6/util/PolarUtils.js
-function _typeof15(o) {
+function _typeof16(o) {
   "@babel/helpers - typeof";
-  return _typeof15 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof16 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof15(o);
+  }, _typeof16(o);
 }
 function ownKeys11(e, r2) {
   var t = Object.keys(e);
@@ -14401,14 +14381,14 @@ function _defineProperty13(obj, key, value) {
 }
 function _toPropertyKey14(t) {
   var i = _toPrimitive14(t, "string");
-  return "symbol" == _typeof15(i) ? i : i + "";
+  return "symbol" == _typeof16(i) ? i : i + "";
 }
 function _toPrimitive14(t, r2) {
-  if ("object" != _typeof15(t) || !t) return t;
+  if ("object" != _typeof16(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof15(i)) return i;
+    if ("object" != _typeof16(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -14514,13 +14494,13 @@ var inRangeOfSector = function inRangeOfSector2(_ref5, sector) {
 };
 
 // node_modules/recharts/es6/component/Label.js
-function _typeof16(o) {
+function _typeof17(o) {
   "@babel/helpers - typeof";
-  return _typeof16 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof17 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof16(o);
+  }, _typeof17(o);
 }
 var _excluded9 = ["offset"];
 function _toConsumableArray4(arr) {
@@ -14606,14 +14586,14 @@ function _defineProperty14(obj, key, value) {
 }
 function _toPropertyKey15(t) {
   var i = _toPrimitive15(t, "string");
-  return "symbol" == _typeof16(i) ? i : i + "";
+  return "symbol" == _typeof17(i) ? i : i + "";
 }
 function _toPrimitive15(t, r2) {
-  if ("object" != _typeof16(t) || !t) return t;
+  if ("object" != _typeof17(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof16(i)) return i;
+    if ("object" != _typeof17(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -15024,13 +15004,13 @@ var import_isObject4 = __toESM(require_isObject());
 var import_isFunction7 = __toESM(require_isFunction());
 var import_last = __toESM(require_last());
 import React13, { cloneElement as cloneElement3 } from "/api/widget-runtime/react.js";
-function _typeof17(o) {
+function _typeof18(o) {
   "@babel/helpers - typeof";
-  return _typeof17 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof18 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof17(o);
+  }, _typeof18(o);
 }
 var _excluded10 = ["valueAccessor"];
 var _excluded23 = ["data", "dataKey", "clockWise", "id", "textBreakAll"];
@@ -15105,14 +15085,14 @@ function _defineProperty15(obj, key, value) {
 }
 function _toPropertyKey16(t) {
   var i = _toPrimitive16(t, "string");
-  return "symbol" == _typeof17(i) ? i : i + "";
+  return "symbol" == _typeof18(i) ? i : i + "";
 }
 function _toPrimitive16(t, r2) {
-  if ("object" != _typeof17(t) || !t) return t;
+  if ("object" != _typeof18(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof17(i)) return i;
+    if ("object" != _typeof18(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -15221,13 +15201,13 @@ LabelList.renderCallByParent = renderCallByParent3;
 
 // node_modules/recharts/es6/shape/Sector.js
 import React14 from "/api/widget-runtime/react.js";
-function _typeof18(o) {
+function _typeof19(o) {
   "@babel/helpers - typeof";
-  return _typeof18 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof19 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof18(o);
+  }, _typeof19(o);
 }
 function _extends10() {
   _extends10 = Object.assign ? Object.assign.bind() : function(target) {
@@ -15275,14 +15255,14 @@ function _defineProperty16(obj, key, value) {
 }
 function _toPropertyKey17(t) {
   var i = _toPrimitive17(t, "string");
-  return "symbol" == _typeof18(i) ? i : i + "";
+  return "symbol" == _typeof19(i) ? i : i + "";
 }
 function _toPrimitive17(t, r2) {
-  if ("object" != _typeof18(t) || !t) return t;
+  if ("object" != _typeof19(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof18(i)) return i;
+    if ("object" != _typeof19(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -15445,13 +15425,13 @@ var Sector = function Sector2(sectorProps) {
 import * as React15 from "/api/widget-runtime/react.js";
 var import_upperFirst3 = __toESM(require_upperFirst());
 var import_isFunction8 = __toESM(require_isFunction());
-function _typeof19(o) {
+function _typeof20(o) {
   "@babel/helpers - typeof";
-  return _typeof19 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof20 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof19(o);
+  }, _typeof20(o);
 }
 function _extends11() {
   _extends11 = Object.assign ? Object.assign.bind() : function(target) {
@@ -15499,14 +15479,14 @@ function _defineProperty17(obj, key, value) {
 }
 function _toPropertyKey18(t) {
   var i = _toPrimitive18(t, "string");
-  return "symbol" == _typeof19(i) ? i : i + "";
+  return "symbol" == _typeof20(i) ? i : i + "";
 }
 function _toPrimitive18(t, r2) {
-  if ("object" != _typeof19(t) || !t) return t;
+  if ("object" != _typeof20(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof19(i)) return i;
+    if ("object" != _typeof20(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -16063,13 +16043,13 @@ function setRafTimeout(callback) {
 }
 
 // node_modules/react-smooth/es6/AnimateManager.js
-function _typeof20(o) {
+function _typeof21(o) {
   "@babel/helpers - typeof";
-  return _typeof20 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof21 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof20(o);
+  }, _typeof21(o);
 }
 function _toArray(arr) {
   return _arrayWithHoles7(arr) || _iterableToArray6(arr) || _unsupportedIterableToArray11(arr) || _nonIterableRest7();
@@ -16120,7 +16100,7 @@ function createAnimateManager() {
       setRafTimeout(setStyle2.bind(null, restStyles));
       return;
     }
-    if (_typeof20(_style) === "object") {
+    if (_typeof21(_style) === "object") {
       currStyle = _style;
       handleChange(currStyle);
     }
@@ -16148,13 +16128,13 @@ function createAnimateManager() {
 }
 
 // node_modules/react-smooth/es6/util.js
-function _typeof21(o) {
+function _typeof22(o) {
   "@babel/helpers - typeof";
-  return _typeof21 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof22 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof21(o);
+  }, _typeof22(o);
 }
 function ownKeys16(e, r2) {
   var t = Object.keys(e);
@@ -16188,14 +16168,14 @@ function _defineProperty18(obj, key, value) {
 }
 function _toPropertyKey19(arg) {
   var key = _toPrimitive19(arg, "string");
-  return _typeof21(key) === "symbol" ? key : String(key);
+  return _typeof22(key) === "symbol" ? key : String(key);
 }
 function _toPrimitive19(input, hint) {
-  if (_typeof21(input) !== "object" || input === null) return input;
+  if (_typeof22(input) !== "object" || input === null) return input;
   var prim = input[Symbol.toPrimitive];
   if (prim !== void 0) {
     var res = prim.call(input, hint || "default");
-    if (_typeof21(res) !== "object") return res;
+    if (_typeof22(res) !== "object") return res;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (hint === "string" ? String : Number)(input);
@@ -16226,18 +16206,18 @@ var getTransitionVal = function getTransitionVal2(props, duration, easing) {
   }).join(",");
 };
 var isDev2 = true;
-var warn3 = function warn4(condition, format2, a2, b, c2, d, e, f) {
+var warn3 = function warn4(condition, format3, a2, b, c2, d, e, f) {
   if (isDev2 && typeof console !== "undefined" && console.warn) {
-    if (format2 === void 0) {
+    if (format3 === void 0) {
       console.warn("LogUtils requires an error message argument");
     }
     if (!condition) {
-      if (format2 === void 0) {
+      if (format3 === void 0) {
         console.warn("Minified exception occurred; use the non-minified dev environment for the full error message and additional helpful warnings.");
       } else {
         var args = [a2, b, c2, d, e, f];
         var argIndex = 0;
-        console.warn(format2.replace(/%s/g, function() {
+        console.warn(format3.replace(/%s/g, function() {
           return args[argIndex++];
         }));
       }
@@ -16459,13 +16439,13 @@ var configEasing = function configEasing2() {
 };
 
 // node_modules/react-smooth/es6/configUpdate.js
-function _typeof22(o) {
+function _typeof23(o) {
   "@babel/helpers - typeof";
-  return _typeof22 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof23 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof22(o);
+  }, _typeof23(o);
 }
 function _toConsumableArray7(arr) {
   return _arrayWithoutHoles7(arr) || _iterableToArray8(arr) || _unsupportedIterableToArray13(arr) || _nonIterableSpread7();
@@ -16511,14 +16491,14 @@ function _defineProperty19(obj, key, value) {
 }
 function _toPropertyKey20(arg) {
   var key = _toPrimitive20(arg, "string");
-  return _typeof22(key) === "symbol" ? key : String(key);
+  return _typeof23(key) === "symbol" ? key : String(key);
 }
 function _toPrimitive20(input, hint) {
-  if (_typeof22(input) !== "object" || input === null) return input;
+  if (_typeof23(input) !== "object" || input === null) return input;
   var prim = input[Symbol.toPrimitive];
   if (prim !== void 0) {
     var res = prim.call(input, hint || "default");
-    if (_typeof22(res) !== "object") return res;
+    if (_typeof23(res) !== "object") return res;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (hint === "string" ? String : Number)(input);
@@ -16664,13 +16644,13 @@ var configUpdate_default = function(from, to, easing, duration, render) {
 };
 
 // node_modules/react-smooth/es6/Animate.js
-function _typeof23(o) {
+function _typeof24(o) {
   "@babel/helpers - typeof";
-  return _typeof23 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof24 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof23(o);
+  }, _typeof24(o);
 }
 var _excluded11 = ["children", "begin", "duration", "attributeName", "easing", "isActive", "steps", "from", "to", "canBegin", "onAnimationEnd", "shouldReAnimate", "onAnimationReStart"];
 function _objectWithoutProperties10(source, excluded) {
@@ -16777,14 +16757,14 @@ function _createClass7(Constructor, protoProps, staticProps) {
 }
 function _toPropertyKey21(arg) {
   var key = _toPrimitive21(arg, "string");
-  return _typeof23(key) === "symbol" ? key : String(key);
+  return _typeof24(key) === "symbol" ? key : String(key);
 }
 function _toPrimitive21(input, hint) {
-  if (_typeof23(input) !== "object" || input === null) return input;
+  if (_typeof24(input) !== "object" || input === null) return input;
   var prim = input[Symbol.toPrimitive];
   if (prim !== void 0) {
     var res = prim.call(input, hint || "default");
-    if (_typeof23(res) !== "object") return res;
+    if (_typeof24(res) !== "object") return res;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (hint === "string" ? String : Number)(input);
@@ -16798,7 +16778,7 @@ function _inherits6(subClass, superClass) {
   if (superClass) _setPrototypeOf6(subClass, superClass);
 }
 function _setPrototypeOf6(o, p) {
-  _setPrototypeOf6 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf6 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -16818,7 +16798,7 @@ function _createSuper(Derived) {
   };
 }
 function _possibleConstructorReturn6(self2, call) {
-  if (call && (_typeof23(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof24(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -16844,7 +16824,7 @@ function _isNativeReflectConstruct6() {
   }
 }
 function _getPrototypeOf6(o) {
-  _getPrototypeOf6 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf6 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf6(o);
@@ -17044,12 +17024,12 @@ var Animate = /* @__PURE__ */ function(_PureComponent) {
     key: "render",
     value: function render() {
       var _this$props4 = this.props, children = _this$props4.children, begin = _this$props4.begin, duration = _this$props4.duration, attributeName = _this$props4.attributeName, easing = _this$props4.easing, isActive = _this$props4.isActive, steps = _this$props4.steps, from = _this$props4.from, to = _this$props4.to, canBegin = _this$props4.canBegin, onAnimationEnd2 = _this$props4.onAnimationEnd, shouldReAnimate = _this$props4.shouldReAnimate, onAnimationReStart = _this$props4.onAnimationReStart, others = _objectWithoutProperties10(_this$props4, _excluded11);
-      var count = Children2.count(children);
+      var count2 = Children2.count(children);
       var stateStyle = this.state.style;
       if (typeof children === "function") {
         return children(stateStyle);
       }
-      if (!isActive || count === 0 || duration <= 0) {
+      if (!isActive || count2 === 0 || duration <= 0) {
         return children;
       }
       var cloneContainer = function cloneContainer2(container) {
@@ -17060,7 +17040,7 @@ var Animate = /* @__PURE__ */ function(_PureComponent) {
         }));
         return res;
       };
-      if (count === 1) {
+      if (count2 === 1) {
         return cloneContainer(Children2.only(children));
       }
       return /* @__PURE__ */ React16.createElement("div", null, Children2.map(children, function(child) {
@@ -17117,13 +17097,13 @@ var Animate_default = Animate;
 var es6_default = Animate_default;
 
 // node_modules/recharts/es6/shape/Rectangle.js
-function _typeof24(o) {
+function _typeof25(o) {
   "@babel/helpers - typeof";
-  return _typeof24 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof25 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof24(o);
+  }, _typeof25(o);
 }
 function _extends12() {
   _extends12 = Object.assign ? Object.assign.bind() : function(target) {
@@ -17214,14 +17194,14 @@ function _defineProperty21(obj, key, value) {
 }
 function _toPropertyKey22(t) {
   var i = _toPrimitive22(t, "string");
-  return "symbol" == _typeof24(i) ? i : i + "";
+  return "symbol" == _typeof25(i) ? i : i + "";
 }
 function _toPrimitive22(t, r2) {
-  if ("object" != _typeof24(t) || !t) return t;
+  if ("object" != _typeof25(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof24(i)) return i;
+    if ("object" != _typeof25(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -17387,13 +17367,13 @@ var Dot = function Dot2(props) {
 
 // node_modules/recharts/es6/shape/Cross.js
 import React19 from "/api/widget-runtime/react.js";
-function _typeof25(o) {
+function _typeof26(o) {
   "@babel/helpers - typeof";
-  return _typeof25 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof26 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof25(o);
+  }, _typeof26(o);
 }
 var _excluded12 = ["x", "y", "top", "left", "width", "height", "className"];
 function _extends14() {
@@ -17442,14 +17422,14 @@ function _defineProperty22(obj, key, value) {
 }
 function _toPropertyKey23(t) {
   var i = _toPrimitive23(t, "string");
-  return "symbol" == _typeof25(i) ? i : i + "";
+  return "symbol" == _typeof26(i) ? i : i + "";
 }
 function _toPrimitive23(t, r2) {
-  if ("object" != _typeof25(t) || !t) return t;
+  if ("object" != _typeof26(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof25(i)) return i;
+    if ("object" != _typeof26(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -17511,13 +17491,13 @@ import React21, { isValidElement as isValidElement5, cloneElement as cloneElemen
 
 // node_modules/recharts/es6/shape/Trapezoid.js
 import React20, { useEffect as useEffect3, useRef as useRef3, useState as useState3 } from "/api/widget-runtime/react.js";
-function _typeof26(o) {
+function _typeof27(o) {
   "@babel/helpers - typeof";
-  return _typeof26 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof27 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof26(o);
+  }, _typeof27(o);
 }
 function _extends15() {
   _extends15 = Object.assign ? Object.assign.bind() : function(target) {
@@ -17608,14 +17588,14 @@ function _defineProperty23(obj, key, value) {
 }
 function _toPropertyKey24(t) {
   var i = _toPrimitive24(t, "string");
-  return "symbol" == _typeof26(i) ? i : i + "";
+  return "symbol" == _typeof27(i) ? i : i + "";
 }
 function _toPrimitive24(t, r2) {
-  if ("object" != _typeof26(t) || !t) return t;
+  if ("object" != _typeof27(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof26(i)) return i;
+    if ("object" != _typeof27(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -17707,13 +17687,13 @@ var Trapezoid = function Trapezoid2(props) {
 
 // node_modules/recharts/es6/util/ActiveShapeUtils.js
 var _excluded13 = ["option", "shapeType", "propTransformer", "activeClassName", "isActive"];
-function _typeof27(o) {
+function _typeof28(o) {
   "@babel/helpers - typeof";
-  return _typeof27 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof28 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof27(o);
+  }, _typeof28(o);
 }
 function _objectWithoutProperties12(source, excluded) {
   if (source == null) return {};
@@ -17773,14 +17753,14 @@ function _defineProperty24(obj, key, value) {
 }
 function _toPropertyKey25(t) {
   var i = _toPrimitive25(t, "string");
-  return "symbol" == _typeof27(i) ? i : i + "";
+  return "symbol" == _typeof28(i) ? i : i + "";
 }
 function _toPrimitive25(t, r2) {
-  if ("object" != _typeof27(t) || !t) return t;
+  if ("object" != _typeof28(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof27(i)) return i;
+    if ("object" != _typeof28(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -17928,13 +17908,13 @@ var import_isFunction10 = __toESM(require_isFunction());
 var import_range2 = __toESM(require_range());
 
 // node_modules/recharts/es6/util/CssPrefixUtils.js
-function _typeof28(o) {
+function _typeof29(o) {
   "@babel/helpers - typeof";
-  return _typeof28 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof29 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof28(o);
+  }, _typeof29(o);
 }
 function ownKeys23(e, r2) {
   var t = Object.keys(e);
@@ -17968,14 +17948,14 @@ function _defineProperty25(obj, key, value) {
 }
 function _toPropertyKey26(t) {
   var i = _toPrimitive26(t, "string");
-  return "symbol" == _typeof28(i) ? i : i + "";
+  return "symbol" == _typeof29(i) ? i : i + "";
 }
 function _toPrimitive26(t, r2) {
-  if ("object" != _typeof28(t) || !t) return t;
+  if ("object" != _typeof29(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof28(i)) return i;
+    if ("object" != _typeof29(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -17996,13 +17976,13 @@ var generatePrefixStyle = function generatePrefixStyle2(name, value) {
 };
 
 // node_modules/recharts/es6/cartesian/Brush.js
-function _typeof29(o) {
+function _typeof30(o) {
   "@babel/helpers - typeof";
-  return _typeof29 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof30 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof29(o);
+  }, _typeof30(o);
 }
 function _extends16() {
   _extends16 = Object.assign ? Object.assign.bind() : function(target) {
@@ -18063,7 +18043,7 @@ function _callSuper6(t, o, e) {
   return o = _getPrototypeOf7(o), _possibleConstructorReturn7(t, _isNativeReflectConstruct7() ? Reflect.construct(o, e || [], _getPrototypeOf7(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn7(self2, call) {
-  if (call && (_typeof29(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof30(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -18082,12 +18062,12 @@ function _isNativeReflectConstruct7() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct7 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct7 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf7(o) {
-  _getPrototypeOf7 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf7 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf7(o);
@@ -18101,7 +18081,7 @@ function _inherits7(subClass, superClass) {
   if (superClass) _setPrototypeOf7(subClass, superClass);
 }
 function _setPrototypeOf7(o, p) {
-  _setPrototypeOf7 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf7 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -18118,14 +18098,14 @@ function _defineProperty26(obj, key, value) {
 }
 function _toPropertyKey27(t) {
   var i = _toPrimitive27(t, "string");
-  return "symbol" == _typeof29(i) ? i : i + "";
+  return "symbol" == _typeof30(i) ? i : i + "";
 }
 function _toPrimitive27(t, r2) {
-  if ("object" != _typeof29(t) || !t) return t;
+  if ("object" != _typeof30(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof29(i)) return i;
+    if ("object" != _typeof30(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -18648,13 +18628,13 @@ var import_isNil9 = __toESM(require_isNil());
 // node_modules/recharts/es6/util/BarUtils.js
 import React23 from "/api/widget-runtime/react.js";
 var _excluded14 = ["x", "y"];
-function _typeof30(o) {
+function _typeof31(o) {
   "@babel/helpers - typeof";
-  return _typeof30 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof31 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof30(o);
+  }, _typeof31(o);
 }
 function _extends17() {
   _extends17 = Object.assign ? Object.assign.bind() : function(target) {
@@ -18702,14 +18682,14 @@ function _defineProperty27(obj, key, value) {
 }
 function _toPropertyKey28(t) {
   var i = _toPrimitive28(t, "string");
-  return "symbol" == _typeof30(i) ? i : i + "";
+  return "symbol" == _typeof31(i) ? i : i + "";
 }
 function _toPrimitive28(t, r2) {
-  if ("object" != _typeof30(t) || !t) return t;
+  if ("object" != _typeof31(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof30(i)) return i;
+    if ("object" != _typeof31(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -18776,7 +18756,7 @@ var minPointSizeCallback = function minPointSizeCallback2(minPointSize) {
     if (isValueNumberOrNil) {
       return minPointSize(value, index);
     }
-    !isValueNumberOrNil ? true ? invariant(false, "minPointSize callback function received a value with type of ".concat(_typeof30(value), ". Currently only numbers or null/undefined are supported.")) : invariant(false) : void 0;
+    !isValueNumberOrNil ? true ? invariant(false, "minPointSize callback function received a value with type of ".concat(_typeof31(value), ". Currently only numbers or null/undefined are supported.")) : invariant(false) : void 0;
     return defaultValue;
   };
 };
@@ -18784,13 +18764,13 @@ var minPointSizeCallback = function minPointSizeCallback2(minPointSize) {
 // node_modules/recharts/es6/cartesian/Bar.js
 var _excluded15 = ["value", "background"];
 var _Bar;
-function _typeof31(o) {
+function _typeof32(o) {
   "@babel/helpers - typeof";
-  return _typeof31 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof32 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof31(o);
+  }, _typeof32(o);
 }
 function _objectWithoutProperties14(source, excluded) {
   if (source == null) return {};
@@ -18877,7 +18857,7 @@ function _callSuper7(t, o, e) {
   return o = _getPrototypeOf8(o), _possibleConstructorReturn8(t, _isNativeReflectConstruct8() ? Reflect.construct(o, e || [], _getPrototypeOf8(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn8(self2, call) {
-  if (call && (_typeof31(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof32(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -18896,12 +18876,12 @@ function _isNativeReflectConstruct8() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct8 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct8 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf8(o) {
-  _getPrototypeOf8 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf8 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf8(o);
@@ -18915,7 +18895,7 @@ function _inherits8(subClass, superClass) {
   if (superClass) _setPrototypeOf8(subClass, superClass);
 }
 function _setPrototypeOf8(o, p) {
-  _setPrototypeOf8 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf8 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -18932,14 +18912,14 @@ function _defineProperty28(obj, key, value) {
 }
 function _toPropertyKey29(t) {
   var i = _toPrimitive29(t, "string");
-  return "symbol" == _typeof31(i) ? i : i + "";
+  return "symbol" == _typeof32(i) ? i : i + "";
 }
 function _toPrimitive29(t, r2) {
-  if ("object" != _typeof31(t) || !t) return t;
+  if ("object" != _typeof32(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof31(i)) return i;
+    if ("object" != _typeof32(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -19291,13 +19271,13 @@ _defineProperty28(Bar, "getComposedData", function(_ref2) {
 });
 
 // node_modules/recharts/es6/util/CartesianUtils.js
-function _typeof32(o) {
+function _typeof33(o) {
   "@babel/helpers - typeof";
-  return _typeof32 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof33 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof32(o);
+  }, _typeof33(o);
 }
 function _classCallCheck10(instance, Constructor) {
   if (!(instance instanceof Constructor)) {
@@ -19351,14 +19331,14 @@ function _defineProperty29(obj, key, value) {
 }
 function _toPropertyKey30(t) {
   var i = _toPrimitive30(t, "string");
-  return "symbol" == _typeof32(i) ? i : i + "";
+  return "symbol" == _typeof33(i) ? i : i + "";
 }
 function _toPrimitive30(t, r2) {
-  if ("object" != _typeof32(t) || !t) return t;
+  if ("object" != _typeof33(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof32(i)) return i;
+    if ("object" != _typeof33(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -19596,13 +19576,13 @@ var calculateViewBox = (0, import_memoize.default)(function(offset) {
 });
 
 // node_modules/recharts/es6/context/chartLayoutContext.js
-function _typeof33(o) {
+function _typeof34(o) {
   "@babel/helpers - typeof";
-  return _typeof33 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof34 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof33(o);
+  }, _typeof34(o);
 }
 var XAxisContext = /* @__PURE__ */ createContext(void 0);
 var YAxisContext = /* @__PURE__ */ createContext(void 0);
@@ -19644,7 +19624,7 @@ var useXAxisOrThrow = function useXAxisOrThrow2(xAxisId) {
   var xAxisMap = useContext(XAxisContext);
   !(xAxisMap != null) ? true ? invariant(false, "Could not find Recharts context; are you sure this is rendered inside a Recharts wrapper component?") : invariant(false) : void 0;
   var xAxis = xAxisMap[xAxisId];
-  !(xAxis != null) ? true ? invariant(false, 'Could not find xAxis by id "'.concat(xAxisId, '" [').concat(_typeof33(xAxisId), "]. ").concat(getKeysForDebug(xAxisMap))) : invariant(false) : void 0;
+  !(xAxis != null) ? true ? invariant(false, 'Could not find xAxis by id "'.concat(xAxisId, '" [').concat(_typeof34(xAxisId), "]. ").concat(getKeysForDebug(xAxisMap))) : invariant(false) : void 0;
   return xAxis;
 };
 var useArbitraryXAxis = function useArbitraryXAxis2() {
@@ -19662,7 +19642,7 @@ var useYAxisOrThrow = function useYAxisOrThrow2(yAxisId) {
   var yAxisMap = useContext(YAxisContext);
   !(yAxisMap != null) ? true ? invariant(false, "Could not find Recharts context; are you sure this is rendered inside a Recharts wrapper component?") : invariant(false) : void 0;
   var yAxis = yAxisMap[yAxisId];
-  !(yAxis != null) ? true ? invariant(false, 'Could not find yAxis by id "'.concat(yAxisId, '" [').concat(_typeof33(yAxisId), "]. ").concat(getKeysForDebug(yAxisMap))) : invariant(false) : void 0;
+  !(yAxis != null) ? true ? invariant(false, 'Could not find yAxis by id "'.concat(yAxisId, '" [').concat(_typeof34(yAxisId), "]. ").concat(getKeysForDebug(yAxisMap))) : invariant(false) : void 0;
   return yAxis;
 };
 var useViewBox = function useViewBox2() {
@@ -19680,13 +19660,13 @@ var useChartHeight = function useChartHeight2() {
 };
 
 // node_modules/recharts/es6/cartesian/ReferenceLine.js
-function _typeof34(o) {
+function _typeof35(o) {
   "@babel/helpers - typeof";
-  return _typeof34 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof35 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof34(o);
+  }, _typeof35(o);
 }
 function _classCallCheck11(instance, Constructor) {
   if (!(instance instanceof Constructor)) {
@@ -19712,7 +19692,7 @@ function _callSuper8(t, o, e) {
   return o = _getPrototypeOf9(o), _possibleConstructorReturn9(t, _isNativeReflectConstruct9() ? Reflect.construct(o, e || [], _getPrototypeOf9(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn9(self2, call) {
-  if (call && (_typeof34(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof35(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -19731,12 +19711,12 @@ function _isNativeReflectConstruct9() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct9 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct9 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf9(o) {
-  _getPrototypeOf9 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf9 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf9(o);
@@ -19750,7 +19730,7 @@ function _inherits9(subClass, superClass) {
   if (superClass) _setPrototypeOf9(subClass, superClass);
 }
 function _setPrototypeOf9(o, p) {
-  _setPrototypeOf9 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf9 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -19788,14 +19768,14 @@ function _defineProperty30(obj, key, value) {
 }
 function _toPropertyKey31(t) {
   var i = _toPrimitive31(t, "string");
-  return "symbol" == _typeof34(i) ? i : i + "";
+  return "symbol" == _typeof35(i) ? i : i + "";
 }
 function _toPrimitive31(t, r2) {
-  if ("object" != _typeof34(t) || !t) return t;
+  if ("object" != _typeof35(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof34(i)) return i;
+    if ("object" != _typeof35(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -20005,13 +19985,13 @@ function _extends20() {
   };
   return _extends20.apply(this, arguments);
 }
-function _typeof35(o) {
+function _typeof36(o) {
   "@babel/helpers - typeof";
-  return _typeof35 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof36 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof35(o);
+  }, _typeof36(o);
 }
 function ownKeys29(e, r2) {
   var t = Object.keys(e);
@@ -20058,7 +20038,7 @@ function _callSuper9(t, o, e) {
   return o = _getPrototypeOf10(o), _possibleConstructorReturn10(t, _isNativeReflectConstruct10() ? Reflect.construct(o, e || [], _getPrototypeOf10(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn10(self2, call) {
-  if (call && (_typeof35(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof36(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -20077,12 +20057,12 @@ function _isNativeReflectConstruct10() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct10 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct10 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf10(o) {
-  _getPrototypeOf10 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf10 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf10(o);
@@ -20096,7 +20076,7 @@ function _inherits10(subClass, superClass) {
   if (superClass) _setPrototypeOf10(subClass, superClass);
 }
 function _setPrototypeOf10(o, p) {
-  _setPrototypeOf10 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf10 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -20113,14 +20093,14 @@ function _defineProperty31(obj, key, value) {
 }
 function _toPropertyKey32(t) {
   var i = _toPrimitive32(t, "string");
-  return "symbol" == _typeof35(i) ? i : i + "";
+  return "symbol" == _typeof36(i) ? i : i + "";
 }
 function _toPrimitive32(t, r2) {
-  if ("object" != _typeof35(t) || !t) return t;
+  if ("object" != _typeof36(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof35(i)) return i;
+    if ("object" != _typeof36(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -20227,13 +20207,13 @@ function _extends21() {
   };
   return _extends21.apply(this, arguments);
 }
-function _typeof36(o) {
+function _typeof37(o) {
   "@babel/helpers - typeof";
-  return _typeof36 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof37 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof36(o);
+  }, _typeof37(o);
 }
 function ownKeys30(e, r2) {
   var t = Object.keys(e);
@@ -20280,7 +20260,7 @@ function _callSuper10(t, o, e) {
   return o = _getPrototypeOf11(o), _possibleConstructorReturn11(t, _isNativeReflectConstruct11() ? Reflect.construct(o, e || [], _getPrototypeOf11(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn11(self2, call) {
-  if (call && (_typeof36(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof37(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -20299,12 +20279,12 @@ function _isNativeReflectConstruct11() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct11 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct11 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf11(o) {
-  _getPrototypeOf11 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf11 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf11(o);
@@ -20318,7 +20298,7 @@ function _inherits11(subClass, superClass) {
   if (superClass) _setPrototypeOf11(subClass, superClass);
 }
 function _setPrototypeOf11(o, p) {
-  _setPrototypeOf11 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf11 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -20335,14 +20315,14 @@ function _defineProperty32(obj, key, value) {
 }
 function _toPropertyKey33(t) {
   var i = _toPrimitive33(t, "string");
-  return "symbol" == _typeof36(i) ? i : i + "";
+  return "symbol" == _typeof37(i) ? i : i + "";
 }
 function _toPrimitive33(t, r2) {
-  if ("object" != _typeof36(t) || !t) return t;
+  if ("object" != _typeof37(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof36(i)) return i;
+    if ("object" != _typeof37(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -20535,13 +20515,13 @@ function getEquidistantTicks(sign2, boundaries, getTickSize, ticks2, minTickGap)
 }
 
 // node_modules/recharts/es6/cartesian/getTicks.js
-function _typeof37(o) {
+function _typeof38(o) {
   "@babel/helpers - typeof";
-  return _typeof37 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof38 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof37(o);
+  }, _typeof38(o);
 }
 function ownKeys31(e, r2) {
   var t = Object.keys(e);
@@ -20575,14 +20555,14 @@ function _defineProperty33(obj, key, value) {
 }
 function _toPropertyKey34(t) {
   var i = _toPrimitive34(t, "string");
-  return "symbol" == _typeof37(i) ? i : i + "";
+  return "symbol" == _typeof38(i) ? i : i + "";
 }
 function _toPrimitive34(t, r2) {
-  if ("object" != _typeof37(t) || !t) return t;
+  if ("object" != _typeof38(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof37(i)) return i;
+    if ("object" != _typeof38(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -20645,7 +20625,7 @@ function getTicksStart(sign2, boundaries, getTickSize, ticks2, minTickGap, prese
       });
     }
   }
-  var count = preserveEnd ? len - 1 : len;
+  var count2 = preserveEnd ? len - 1 : len;
   var _loop2 = function _loop22(i2) {
     var entry = result[i2];
     var size;
@@ -20673,7 +20653,7 @@ function getTicksStart(sign2, boundaries, getTickSize, ticks2, minTickGap, prese
       });
     }
   };
-  for (var i = 0; i < count; i++) {
+  for (var i = 0; i < count2; i++) {
     _loop2(i);
   }
   return result;
@@ -20724,13 +20704,13 @@ function getTicks(props, fontSize, letterSpacing) {
 var _excluded16 = ["viewBox"];
 var _excluded24 = ["viewBox"];
 var _excluded32 = ["ticks"];
-function _typeof38(o) {
+function _typeof39(o) {
   "@babel/helpers - typeof";
-  return _typeof38 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof39 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof38(o);
+  }, _typeof39(o);
 }
 function _extends22() {
   _extends22 = Object.assign ? Object.assign.bind() : function(target) {
@@ -20817,7 +20797,7 @@ function _callSuper11(t, o, e) {
   return o = _getPrototypeOf12(o), _possibleConstructorReturn12(t, _isNativeReflectConstruct12() ? Reflect.construct(o, e || [], _getPrototypeOf12(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn12(self2, call) {
-  if (call && (_typeof38(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof39(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -20836,12 +20816,12 @@ function _isNativeReflectConstruct12() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct12 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct12 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf12(o) {
-  _getPrototypeOf12 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf12 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf12(o);
@@ -20855,7 +20835,7 @@ function _inherits12(subClass, superClass) {
   if (superClass) _setPrototypeOf12(subClass, superClass);
 }
 function _setPrototypeOf12(o, p) {
-  _setPrototypeOf12 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf12 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -20872,14 +20852,14 @@ function _defineProperty34(obj, key, value) {
 }
 function _toPropertyKey35(t) {
   var i = _toPrimitive35(t, "string");
-  return "symbol" == _typeof38(i) ? i : i + "";
+  return "symbol" == _typeof39(i) ? i : i + "";
 }
 function _toPrimitive35(t, r2) {
-  if ("object" != _typeof38(t) || !t) return t;
+  if ("object" != _typeof39(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof38(i)) return i;
+    if ("object" != _typeof39(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -21165,13 +21145,13 @@ var import_isFunction16 = __toESM(require_isFunction());
 import React30 from "/api/widget-runtime/react.js";
 var _excluded17 = ["x1", "y1", "x2", "y2", "key"];
 var _excluded25 = ["offset"];
-function _typeof39(o) {
+function _typeof40(o) {
   "@babel/helpers - typeof";
-  return _typeof39 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof40 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof39(o);
+  }, _typeof40(o);
 }
 function ownKeys33(e, r2) {
   var t = Object.keys(e);
@@ -21205,14 +21185,14 @@ function _defineProperty35(obj, key, value) {
 }
 function _toPropertyKey36(t) {
   var i = _toPrimitive36(t, "string");
-  return "symbol" == _typeof39(i) ? i : i + "";
+  return "symbol" == _typeof40(i) ? i : i + "";
 }
 function _toPrimitive36(t, r2) {
-  if ("object" != _typeof39(t) || !t) return t;
+  if ("object" != _typeof40(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof39(i)) return i;
+    if ("object" != _typeof40(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -21480,7 +21460,7 @@ function CartesianGrid(props) {
       height: chartHeight,
       offset
     }, isHorizontalValues ? true : syncWithTicks);
-    warn(Array.isArray(generatorResult), "horizontalCoordinatesGenerator should return Array but instead it returned [".concat(_typeof39(generatorResult), "]"));
+    warn(Array.isArray(generatorResult), "horizontalCoordinatesGenerator should return Array but instead it returned [".concat(_typeof40(generatorResult), "]"));
     if (Array.isArray(generatorResult)) {
       horizontalPoints = generatorResult;
     }
@@ -21495,7 +21475,7 @@ function CartesianGrid(props) {
       height: chartHeight,
       offset
     }, isVerticalValues ? true : syncWithTicks);
-    warn(Array.isArray(_generatorResult), "verticalCoordinatesGenerator should return Array but instead it returned [".concat(_typeof39(_generatorResult), "]"));
+    warn(Array.isArray(_generatorResult), "verticalCoordinatesGenerator should return Array but instead it returned [".concat(_typeof40(_generatorResult), "]"));
     if (Array.isArray(_generatorResult)) {
       verticalPoints = _generatorResult;
     }
@@ -21528,150 +21508,20 @@ function CartesianGrid(props) {
 }
 CartesianGrid.displayName = "CartesianGrid";
 
-// node_modules/recharts/es6/cartesian/Scatter.js
-import React33, { PureComponent as PureComponent8 } from "/api/widget-runtime/react.js";
+// node_modules/recharts/es6/cartesian/Line.js
+import React31, { PureComponent as PureComponent8 } from "/api/widget-runtime/react.js";
+var import_isFunction17 = __toESM(require_isFunction());
 var import_isNil10 = __toESM(require_isNil());
 var import_isEqual4 = __toESM(require_isEqual());
-var import_isFunction17 = __toESM(require_isFunction());
-
-// node_modules/recharts/es6/cartesian/ZAxis.js
-import * as React31 from "/api/widget-runtime/react.js";
-function _typeof40(o) {
+var _excluded18 = ["type", "layout", "connectNulls", "ref"];
+var _excluded26 = ["key"];
+function _typeof41(o) {
   "@babel/helpers - typeof";
-  return _typeof40 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof41 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof40(o);
-}
-function _classCallCheck15(instance, Constructor) {
-  if (!(instance instanceof Constructor)) {
-    throw new TypeError("Cannot call a class as a function");
-  }
-}
-function _defineProperties15(target, props) {
-  for (var i = 0; i < props.length; i++) {
-    var descriptor = props[i];
-    descriptor.enumerable = descriptor.enumerable || false;
-    descriptor.configurable = true;
-    if ("value" in descriptor) descriptor.writable = true;
-    Object.defineProperty(target, _toPropertyKey37(descriptor.key), descriptor);
-  }
-}
-function _createClass15(Constructor, protoProps, staticProps) {
-  if (protoProps) _defineProperties15(Constructor.prototype, protoProps);
-  if (staticProps) _defineProperties15(Constructor, staticProps);
-  Object.defineProperty(Constructor, "prototype", { writable: false });
-  return Constructor;
-}
-function _callSuper12(t, o, e) {
-  return o = _getPrototypeOf13(o), _possibleConstructorReturn13(t, _isNativeReflectConstruct13() ? Reflect.construct(o, e || [], _getPrototypeOf13(t).constructor) : o.apply(t, e));
-}
-function _possibleConstructorReturn13(self2, call) {
-  if (call && (_typeof40(call) === "object" || typeof call === "function")) {
-    return call;
-  } else if (call !== void 0) {
-    throw new TypeError("Derived constructors may only return object or undefined");
-  }
-  return _assertThisInitialized13(self2);
-}
-function _assertThisInitialized13(self2) {
-  if (self2 === void 0) {
-    throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
-  }
-  return self2;
-}
-function _isNativeReflectConstruct13() {
-  try {
-    var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function() {
-    }));
-  } catch (t2) {
-  }
-  return (_isNativeReflectConstruct13 = function _isNativeReflectConstruct18() {
-    return !!t;
-  })();
-}
-function _getPrototypeOf13(o) {
-  _getPrototypeOf13 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
-    return o2.__proto__ || Object.getPrototypeOf(o2);
-  };
-  return _getPrototypeOf13(o);
-}
-function _inherits13(subClass, superClass) {
-  if (typeof superClass !== "function" && superClass !== null) {
-    throw new TypeError("Super expression must either be null or a function");
-  }
-  subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } });
-  Object.defineProperty(subClass, "prototype", { writable: false });
-  if (superClass) _setPrototypeOf13(subClass, superClass);
-}
-function _setPrototypeOf13(o, p) {
-  _setPrototypeOf13 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
-    o2.__proto__ = p2;
-    return o2;
-  };
-  return _setPrototypeOf13(o, p);
-}
-function _defineProperty36(obj, key, value) {
-  key = _toPropertyKey37(key);
-  if (key in obj) {
-    Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
-  } else {
-    obj[key] = value;
-  }
-  return obj;
-}
-function _toPropertyKey37(t) {
-  var i = _toPrimitive37(t, "string");
-  return "symbol" == _typeof40(i) ? i : i + "";
-}
-function _toPrimitive37(t, r2) {
-  if ("object" != _typeof40(t) || !t) return t;
-  var e = t[Symbol.toPrimitive];
-  if (void 0 !== e) {
-    var i = e.call(t, r2 || "default");
-    if ("object" != _typeof40(i)) return i;
-    throw new TypeError("@@toPrimitive must return a primitive value.");
-  }
-  return ("string" === r2 ? String : Number)(t);
-}
-var ZAxis = /* @__PURE__ */ function(_React$Component) {
-  function ZAxis2() {
-    _classCallCheck15(this, ZAxis2);
-    return _callSuper12(this, ZAxis2, arguments);
-  }
-  _inherits13(ZAxis2, _React$Component);
-  return _createClass15(ZAxis2, [{
-    key: "render",
-    value: function render() {
-      return null;
-    }
-  }]);
-}(React31.Component);
-_defineProperty36(ZAxis, "displayName", "ZAxis");
-_defineProperty36(ZAxis, "defaultProps", {
-  zAxisId: 0,
-  range: [64, 64],
-  scale: "auto",
-  type: "number"
-});
-
-// node_modules/recharts/es6/util/ScatterUtils.js
-import * as React32 from "/api/widget-runtime/react.js";
-var _excluded18 = ["option", "isActive"];
-function _extends24() {
-  _extends24 = Object.assign ? Object.assign.bind() : function(target) {
-    for (var i = 1; i < arguments.length; i++) {
-      var source = arguments[i];
-      for (var key in source) {
-        if (Object.prototype.hasOwnProperty.call(source, key)) {
-          target[key] = source[key];
-        }
-      }
-    }
-    return target;
-  };
-  return _extends24.apply(this, arguments);
+  }, _typeof41(o);
 }
 function _objectWithoutProperties17(source, excluded) {
   if (source == null) return {};
@@ -21699,36 +21549,8 @@ function _objectWithoutPropertiesLoose17(source, excluded) {
   }
   return target;
 }
-function ScatterSymbol(_ref) {
-  var option = _ref.option, isActive = _ref.isActive, props = _objectWithoutProperties17(_ref, _excluded18);
-  if (typeof option === "string") {
-    return /* @__PURE__ */ React32.createElement(Shape, _extends24({
-      option: /* @__PURE__ */ React32.createElement(Symbols, _extends24({
-        type: option
-      }, props)),
-      isActive,
-      shapeType: "symbols"
-    }, props));
-  }
-  return /* @__PURE__ */ React32.createElement(Shape, _extends24({
-    option,
-    isActive,
-    shapeType: "symbols"
-  }, props));
-}
-
-// node_modules/recharts/es6/cartesian/Scatter.js
-var _Scatter;
-function _typeof41(o) {
-  "@babel/helpers - typeof";
-  return _typeof41 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
-    return typeof o2;
-  } : function(o2) {
-    return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof41(o);
-}
-function _extends25() {
-  _extends25 = Object.assign ? Object.assign.bind() : function(target) {
+function _extends24() {
+  _extends24 = Object.assign ? Object.assign.bind() : function(target) {
     for (var i = 1; i < arguments.length; i++) {
       var source = arguments[i];
       for (var key in source) {
@@ -21739,7 +21561,7 @@ function _extends25() {
     }
     return target;
   };
-  return _extends25.apply(this, arguments);
+  return _extends24.apply(this, arguments);
 }
 function ownKeys34(e, r2) {
   var t = Object.keys(e);
@@ -21755,12 +21577,537 @@ function _objectSpread34(e) {
   for (var r2 = 1; r2 < arguments.length; r2++) {
     var t = null != arguments[r2] ? arguments[r2] : {};
     r2 % 2 ? ownKeys34(Object(t), true).forEach(function(r3) {
-      _defineProperty37(e, r3, t[r3]);
+      _defineProperty36(e, r3, t[r3]);
     }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys34(Object(t)).forEach(function(r3) {
       Object.defineProperty(e, r3, Object.getOwnPropertyDescriptor(t, r3));
     });
   }
   return e;
+}
+function _toConsumableArray9(arr) {
+  return _arrayWithoutHoles9(arr) || _iterableToArray10(arr) || _unsupportedIterableToArray18(arr) || _nonIterableSpread9();
+}
+function _nonIterableSpread9() {
+  throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+}
+function _unsupportedIterableToArray18(o, minLen) {
+  if (!o) return;
+  if (typeof o === "string") return _arrayLikeToArray18(o, minLen);
+  var n = Object.prototype.toString.call(o).slice(8, -1);
+  if (n === "Object" && o.constructor) n = o.constructor.name;
+  if (n === "Map" || n === "Set") return Array.from(o);
+  if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray18(o, minLen);
+}
+function _iterableToArray10(iter) {
+  if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter);
+}
+function _arrayWithoutHoles9(arr) {
+  if (Array.isArray(arr)) return _arrayLikeToArray18(arr);
+}
+function _arrayLikeToArray18(arr, len) {
+  if (len == null || len > arr.length) len = arr.length;
+  for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i];
+  return arr2;
+}
+function _classCallCheck15(instance, Constructor) {
+  if (!(instance instanceof Constructor)) {
+    throw new TypeError("Cannot call a class as a function");
+  }
+}
+function _defineProperties15(target, props) {
+  for (var i = 0; i < props.length; i++) {
+    var descriptor = props[i];
+    descriptor.enumerable = descriptor.enumerable || false;
+    descriptor.configurable = true;
+    if ("value" in descriptor) descriptor.writable = true;
+    Object.defineProperty(target, _toPropertyKey37(descriptor.key), descriptor);
+  }
+}
+function _createClass15(Constructor, protoProps, staticProps) {
+  if (protoProps) _defineProperties15(Constructor.prototype, protoProps);
+  if (staticProps) _defineProperties15(Constructor, staticProps);
+  Object.defineProperty(Constructor, "prototype", { writable: false });
+  return Constructor;
+}
+function _callSuper12(t, o, e) {
+  return o = _getPrototypeOf13(o), _possibleConstructorReturn13(t, _isNativeReflectConstruct13() ? Reflect.construct(o, e || [], _getPrototypeOf13(t).constructor) : o.apply(t, e));
+}
+function _possibleConstructorReturn13(self2, call) {
+  if (call && (_typeof41(call) === "object" || typeof call === "function")) {
+    return call;
+  } else if (call !== void 0) {
+    throw new TypeError("Derived constructors may only return object or undefined");
+  }
+  return _assertThisInitialized13(self2);
+}
+function _assertThisInitialized13(self2) {
+  if (self2 === void 0) {
+    throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
+  }
+  return self2;
+}
+function _isNativeReflectConstruct13() {
+  try {
+    var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function() {
+    }));
+  } catch (t2) {
+  }
+  return (_isNativeReflectConstruct13 = function _isNativeReflectConstruct17() {
+    return !!t;
+  })();
+}
+function _getPrototypeOf13(o) {
+  _getPrototypeOf13 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
+    return o2.__proto__ || Object.getPrototypeOf(o2);
+  };
+  return _getPrototypeOf13(o);
+}
+function _inherits13(subClass, superClass) {
+  if (typeof superClass !== "function" && superClass !== null) {
+    throw new TypeError("Super expression must either be null or a function");
+  }
+  subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } });
+  Object.defineProperty(subClass, "prototype", { writable: false });
+  if (superClass) _setPrototypeOf13(subClass, superClass);
+}
+function _setPrototypeOf13(o, p) {
+  _setPrototypeOf13 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
+    o2.__proto__ = p2;
+    return o2;
+  };
+  return _setPrototypeOf13(o, p);
+}
+function _defineProperty36(obj, key, value) {
+  key = _toPropertyKey37(key);
+  if (key in obj) {
+    Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    obj[key] = value;
+  }
+  return obj;
+}
+function _toPropertyKey37(t) {
+  var i = _toPrimitive37(t, "string");
+  return "symbol" == _typeof41(i) ? i : i + "";
+}
+function _toPrimitive37(t, r2) {
+  if ("object" != _typeof41(t) || !t) return t;
+  var e = t[Symbol.toPrimitive];
+  if (void 0 !== e) {
+    var i = e.call(t, r2 || "default");
+    if ("object" != _typeof41(i)) return i;
+    throw new TypeError("@@toPrimitive must return a primitive value.");
+  }
+  return ("string" === r2 ? String : Number)(t);
+}
+var Line = /* @__PURE__ */ function(_PureComponent) {
+  function Line2() {
+    var _this;
+    _classCallCheck15(this, Line2);
+    for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
+      args[_key] = arguments[_key];
+    }
+    _this = _callSuper12(this, Line2, [].concat(args));
+    _defineProperty36(_this, "state", {
+      isAnimationFinished: true,
+      totalLength: 0
+    });
+    _defineProperty36(_this, "generateSimpleStrokeDasharray", function(totalLength, length) {
+      return "".concat(length, "px ").concat(totalLength - length, "px");
+    });
+    _defineProperty36(_this, "getStrokeDasharray", function(length, totalLength, lines) {
+      var lineLength = lines.reduce(function(pre, next) {
+        return pre + next;
+      });
+      if (!lineLength) {
+        return _this.generateSimpleStrokeDasharray(totalLength, length);
+      }
+      var count2 = Math.floor(length / lineLength);
+      var remainLength = length % lineLength;
+      var restLength = totalLength - length;
+      var remainLines = [];
+      for (var i = 0, sum = 0; i < lines.length; sum += lines[i], ++i) {
+        if (sum + lines[i] > remainLength) {
+          remainLines = [].concat(_toConsumableArray9(lines.slice(0, i)), [remainLength - sum]);
+          break;
+        }
+      }
+      var emptyLines = remainLines.length % 2 === 0 ? [0, restLength] : [restLength];
+      return [].concat(_toConsumableArray9(Line2.repeat(lines, count2)), _toConsumableArray9(remainLines), emptyLines).map(function(line) {
+        return "".concat(line, "px");
+      }).join(", ");
+    });
+    _defineProperty36(_this, "id", uniqueId("recharts-line-"));
+    _defineProperty36(_this, "pathRef", function(node) {
+      _this.mainCurve = node;
+    });
+    _defineProperty36(_this, "handleAnimationEnd", function() {
+      _this.setState({
+        isAnimationFinished: true
+      });
+      if (_this.props.onAnimationEnd) {
+        _this.props.onAnimationEnd();
+      }
+    });
+    _defineProperty36(_this, "handleAnimationStart", function() {
+      _this.setState({
+        isAnimationFinished: false
+      });
+      if (_this.props.onAnimationStart) {
+        _this.props.onAnimationStart();
+      }
+    });
+    return _this;
+  }
+  _inherits13(Line2, _PureComponent);
+  return _createClass15(Line2, [{
+    key: "componentDidMount",
+    value: function componentDidMount() {
+      if (!this.props.isAnimationActive) {
+        return;
+      }
+      var totalLength = this.getTotalLength();
+      this.setState({
+        totalLength
+      });
+    }
+  }, {
+    key: "componentDidUpdate",
+    value: function componentDidUpdate() {
+      if (!this.props.isAnimationActive) {
+        return;
+      }
+      var totalLength = this.getTotalLength();
+      if (totalLength !== this.state.totalLength) {
+        this.setState({
+          totalLength
+        });
+      }
+    }
+  }, {
+    key: "getTotalLength",
+    value: function getTotalLength() {
+      var curveDom = this.mainCurve;
+      try {
+        return curveDom && curveDom.getTotalLength && curveDom.getTotalLength() || 0;
+      } catch (err) {
+        return 0;
+      }
+    }
+  }, {
+    key: "renderErrorBar",
+    value: function renderErrorBar(needClip, clipPathId) {
+      if (this.props.isAnimationActive && !this.state.isAnimationFinished) {
+        return null;
+      }
+      var _this$props = this.props, points = _this$props.points, xAxis = _this$props.xAxis, yAxis = _this$props.yAxis, layout = _this$props.layout, children = _this$props.children;
+      var errorBarItems = findAllByType(children, ErrorBar);
+      if (!errorBarItems) {
+        return null;
+      }
+      var dataPointFormatter = function dataPointFormatter2(dataPoint, dataKey) {
+        return {
+          x: dataPoint.x,
+          y: dataPoint.y,
+          value: dataPoint.value,
+          errorVal: getValueByDataKey(dataPoint.payload, dataKey)
+        };
+      };
+      var errorBarProps = {
+        clipPath: needClip ? "url(#clipPath-".concat(clipPathId, ")") : null
+      };
+      return /* @__PURE__ */ React31.createElement(Layer, errorBarProps, errorBarItems.map(function(item) {
+        return /* @__PURE__ */ React31.cloneElement(item, {
+          key: "bar-".concat(item.props.dataKey),
+          data: points,
+          xAxis,
+          yAxis,
+          layout,
+          dataPointFormatter
+        });
+      }));
+    }
+  }, {
+    key: "renderDots",
+    value: function renderDots(needClip, clipDot, clipPathId) {
+      var isAnimationActive = this.props.isAnimationActive;
+      if (isAnimationActive && !this.state.isAnimationFinished) {
+        return null;
+      }
+      var _this$props2 = this.props, dot = _this$props2.dot, points = _this$props2.points, dataKey = _this$props2.dataKey;
+      var lineProps = filterProps(this.props, false);
+      var customDotProps = filterProps(dot, true);
+      var dots = points.map(function(entry, i) {
+        var dotProps = _objectSpread34(_objectSpread34(_objectSpread34({
+          key: "dot-".concat(i),
+          r: 3
+        }, lineProps), customDotProps), {}, {
+          index: i,
+          cx: entry.x,
+          cy: entry.y,
+          value: entry.value,
+          dataKey,
+          payload: entry.payload,
+          points
+        });
+        return Line2.renderDotItem(dot, dotProps);
+      });
+      var dotsProps = {
+        clipPath: needClip ? "url(#clipPath-".concat(clipDot ? "" : "dots-").concat(clipPathId, ")") : null
+      };
+      return /* @__PURE__ */ React31.createElement(Layer, _extends24({
+        className: "recharts-line-dots",
+        key: "dots"
+      }, dotsProps), dots);
+    }
+  }, {
+    key: "renderCurveStatically",
+    value: function renderCurveStatically(points, needClip, clipPathId, props) {
+      var _this$props3 = this.props, type = _this$props3.type, layout = _this$props3.layout, connectNulls = _this$props3.connectNulls, ref = _this$props3.ref, others = _objectWithoutProperties17(_this$props3, _excluded18);
+      var curveProps = _objectSpread34(_objectSpread34(_objectSpread34({}, filterProps(others, true)), {}, {
+        fill: "none",
+        className: "recharts-line-curve",
+        clipPath: needClip ? "url(#clipPath-".concat(clipPathId, ")") : null,
+        points
+      }, props), {}, {
+        type,
+        layout,
+        connectNulls
+      });
+      return /* @__PURE__ */ React31.createElement(Curve, _extends24({}, curveProps, {
+        pathRef: this.pathRef
+      }));
+    }
+  }, {
+    key: "renderCurveWithAnimation",
+    value: function renderCurveWithAnimation(needClip, clipPathId) {
+      var _this2 = this;
+      var _this$props4 = this.props, points = _this$props4.points, strokeDasharray = _this$props4.strokeDasharray, isAnimationActive = _this$props4.isAnimationActive, animationBegin = _this$props4.animationBegin, animationDuration = _this$props4.animationDuration, animationEasing = _this$props4.animationEasing, animationId = _this$props4.animationId, animateNewValues = _this$props4.animateNewValues, width = _this$props4.width, height = _this$props4.height;
+      var _this$state = this.state, prevPoints = _this$state.prevPoints, totalLength = _this$state.totalLength;
+      return /* @__PURE__ */ React31.createElement(es6_default, {
+        begin: animationBegin,
+        duration: animationDuration,
+        isActive: isAnimationActive,
+        easing: animationEasing,
+        from: {
+          t: 0
+        },
+        to: {
+          t: 1
+        },
+        key: "line-".concat(animationId),
+        onAnimationEnd: this.handleAnimationEnd,
+        onAnimationStart: this.handleAnimationStart
+      }, function(_ref) {
+        var t = _ref.t;
+        if (prevPoints) {
+          var prevPointsDiffFactor = prevPoints.length / points.length;
+          var stepData = points.map(function(entry, index) {
+            var prevPointIndex = Math.floor(index * prevPointsDiffFactor);
+            if (prevPoints[prevPointIndex]) {
+              var prev = prevPoints[prevPointIndex];
+              var interpolatorX = interpolateNumber(prev.x, entry.x);
+              var interpolatorY = interpolateNumber(prev.y, entry.y);
+              return _objectSpread34(_objectSpread34({}, entry), {}, {
+                x: interpolatorX(t),
+                y: interpolatorY(t)
+              });
+            }
+            if (animateNewValues) {
+              var _interpolatorX = interpolateNumber(width * 2, entry.x);
+              var _interpolatorY = interpolateNumber(height / 2, entry.y);
+              return _objectSpread34(_objectSpread34({}, entry), {}, {
+                x: _interpolatorX(t),
+                y: _interpolatorY(t)
+              });
+            }
+            return _objectSpread34(_objectSpread34({}, entry), {}, {
+              x: entry.x,
+              y: entry.y
+            });
+          });
+          return _this2.renderCurveStatically(stepData, needClip, clipPathId);
+        }
+        var interpolator = interpolateNumber(0, totalLength);
+        var curLength = interpolator(t);
+        var currentStrokeDasharray;
+        if (strokeDasharray) {
+          var lines = "".concat(strokeDasharray).split(/[,\s]+/gim).map(function(num) {
+            return parseFloat(num);
+          });
+          currentStrokeDasharray = _this2.getStrokeDasharray(curLength, totalLength, lines);
+        } else {
+          currentStrokeDasharray = _this2.generateSimpleStrokeDasharray(totalLength, curLength);
+        }
+        return _this2.renderCurveStatically(points, needClip, clipPathId, {
+          strokeDasharray: currentStrokeDasharray
+        });
+      });
+    }
+  }, {
+    key: "renderCurve",
+    value: function renderCurve(needClip, clipPathId) {
+      var _this$props5 = this.props, points = _this$props5.points, isAnimationActive = _this$props5.isAnimationActive;
+      var _this$state2 = this.state, prevPoints = _this$state2.prevPoints, totalLength = _this$state2.totalLength;
+      if (isAnimationActive && points && points.length && (!prevPoints && totalLength > 0 || !(0, import_isEqual4.default)(prevPoints, points))) {
+        return this.renderCurveWithAnimation(needClip, clipPathId);
+      }
+      return this.renderCurveStatically(points, needClip, clipPathId);
+    }
+  }, {
+    key: "render",
+    value: function render() {
+      var _filterProps;
+      var _this$props6 = this.props, hide = _this$props6.hide, dot = _this$props6.dot, points = _this$props6.points, className = _this$props6.className, xAxis = _this$props6.xAxis, yAxis = _this$props6.yAxis, top = _this$props6.top, left = _this$props6.left, width = _this$props6.width, height = _this$props6.height, isAnimationActive = _this$props6.isAnimationActive, id = _this$props6.id;
+      if (hide || !points || !points.length) {
+        return null;
+      }
+      var isAnimationFinished = this.state.isAnimationFinished;
+      var hasSinglePoint = points.length === 1;
+      var layerClass = clsx_default("recharts-line", className);
+      var needClipX = xAxis && xAxis.allowDataOverflow;
+      var needClipY = yAxis && yAxis.allowDataOverflow;
+      var needClip = needClipX || needClipY;
+      var clipPathId = (0, import_isNil10.default)(id) ? this.id : id;
+      var _ref2 = (_filterProps = filterProps(dot, false)) !== null && _filterProps !== void 0 ? _filterProps : {
+        r: 3,
+        strokeWidth: 2
+      }, _ref2$r = _ref2.r, r2 = _ref2$r === void 0 ? 3 : _ref2$r, _ref2$strokeWidth = _ref2.strokeWidth, strokeWidth = _ref2$strokeWidth === void 0 ? 2 : _ref2$strokeWidth;
+      var _ref3 = hasClipDot(dot) ? dot : {}, _ref3$clipDot = _ref3.clipDot, clipDot = _ref3$clipDot === void 0 ? true : _ref3$clipDot;
+      var dotSize = r2 * 2 + strokeWidth;
+      return /* @__PURE__ */ React31.createElement(Layer, {
+        className: layerClass
+      }, needClipX || needClipY ? /* @__PURE__ */ React31.createElement("defs", null, /* @__PURE__ */ React31.createElement("clipPath", {
+        id: "clipPath-".concat(clipPathId)
+      }, /* @__PURE__ */ React31.createElement("rect", {
+        x: needClipX ? left : left - width / 2,
+        y: needClipY ? top : top - height / 2,
+        width: needClipX ? width : width * 2,
+        height: needClipY ? height : height * 2
+      })), !clipDot && /* @__PURE__ */ React31.createElement("clipPath", {
+        id: "clipPath-dots-".concat(clipPathId)
+      }, /* @__PURE__ */ React31.createElement("rect", {
+        x: left - dotSize / 2,
+        y: top - dotSize / 2,
+        width: width + dotSize,
+        height: height + dotSize
+      }))) : null, !hasSinglePoint && this.renderCurve(needClip, clipPathId), this.renderErrorBar(needClip, clipPathId), (hasSinglePoint || dot) && this.renderDots(needClip, clipDot, clipPathId), (!isAnimationActive || isAnimationFinished) && LabelList.renderCallByParent(this.props, points));
+    }
+  }], [{
+    key: "getDerivedStateFromProps",
+    value: function getDerivedStateFromProps(nextProps, prevState) {
+      if (nextProps.animationId !== prevState.prevAnimationId) {
+        return {
+          prevAnimationId: nextProps.animationId,
+          curPoints: nextProps.points,
+          prevPoints: prevState.curPoints
+        };
+      }
+      if (nextProps.points !== prevState.curPoints) {
+        return {
+          curPoints: nextProps.points
+        };
+      }
+      return null;
+    }
+  }, {
+    key: "repeat",
+    value: function repeat(lines, count2) {
+      var linesUnit = lines.length % 2 !== 0 ? [].concat(_toConsumableArray9(lines), [0]) : lines;
+      var result = [];
+      for (var i = 0; i < count2; ++i) {
+        result = [].concat(_toConsumableArray9(result), _toConsumableArray9(linesUnit));
+      }
+      return result;
+    }
+  }, {
+    key: "renderDotItem",
+    value: function renderDotItem(option, props) {
+      var dotItem;
+      if (/* @__PURE__ */ React31.isValidElement(option)) {
+        dotItem = /* @__PURE__ */ React31.cloneElement(option, props);
+      } else if ((0, import_isFunction17.default)(option)) {
+        dotItem = option(props);
+      } else {
+        var key = props.key, dotProps = _objectWithoutProperties17(props, _excluded26);
+        var className = clsx_default("recharts-line-dot", typeof option !== "boolean" ? option.className : "");
+        dotItem = /* @__PURE__ */ React31.createElement(Dot, _extends24({
+          key
+        }, dotProps, {
+          className
+        }));
+      }
+      return dotItem;
+    }
+  }]);
+}(PureComponent8);
+_defineProperty36(Line, "displayName", "Line");
+_defineProperty36(Line, "defaultProps", {
+  xAxisId: 0,
+  yAxisId: 0,
+  connectNulls: false,
+  activeDot: true,
+  dot: true,
+  legendType: "line",
+  stroke: "#3182bd",
+  strokeWidth: 1,
+  fill: "#fff",
+  points: [],
+  isAnimationActive: !Global.isSsr,
+  animateNewValues: true,
+  animationBegin: 0,
+  animationDuration: 1500,
+  animationEasing: "ease",
+  hide: false,
+  label: false
+});
+_defineProperty36(Line, "getComposedData", function(_ref4) {
+  var props = _ref4.props, xAxis = _ref4.xAxis, yAxis = _ref4.yAxis, xAxisTicks = _ref4.xAxisTicks, yAxisTicks = _ref4.yAxisTicks, dataKey = _ref4.dataKey, bandSize = _ref4.bandSize, displayedData = _ref4.displayedData, offset = _ref4.offset;
+  var layout = props.layout;
+  var points = displayedData.map(function(entry, index) {
+    var value = getValueByDataKey(entry, dataKey);
+    if (layout === "horizontal") {
+      return {
+        x: getCateCoordinateOfLine({
+          axis: xAxis,
+          ticks: xAxisTicks,
+          bandSize,
+          entry,
+          index
+        }),
+        y: (0, import_isNil10.default)(value) ? null : yAxis.scale(value),
+        value,
+        payload: entry
+      };
+    }
+    return {
+      x: (0, import_isNil10.default)(value) ? null : xAxis.scale(value),
+      y: getCateCoordinateOfLine({
+        axis: yAxis,
+        ticks: yAxisTicks,
+        bandSize,
+        entry,
+        index
+      }),
+      value,
+      payload: entry
+    };
+  });
+  return _objectSpread34({
+    points,
+    layout
+  }, offset);
+});
+
+// node_modules/recharts/es6/cartesian/XAxis.js
+import * as React32 from "/api/widget-runtime/react.js";
+function _typeof42(o) {
+  "@babel/helpers - typeof";
+  return _typeof42 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+    return typeof o2;
+  } : function(o2) {
+    return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
+  }, _typeof42(o);
 }
 function _classCallCheck16(instance, Constructor) {
   if (!(instance instanceof Constructor)) {
@@ -21786,7 +22133,7 @@ function _callSuper13(t, o, e) {
   return o = _getPrototypeOf14(o), _possibleConstructorReturn14(t, _isNativeReflectConstruct14() ? Reflect.construct(o, e || [], _getPrototypeOf14(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn14(self2, call) {
-  if (call && (_typeof41(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof42(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -21805,12 +22152,12 @@ function _isNativeReflectConstruct14() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct14 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct14 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf14(o) {
-  _getPrototypeOf14 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf14 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf14(o);
@@ -21824,7 +22171,7 @@ function _inherits14(subClass, superClass) {
   if (superClass) _setPrototypeOf14(subClass, superClass);
 }
 function _setPrototypeOf14(o, p) {
-  _setPrototypeOf14 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf14 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -21841,354 +22188,99 @@ function _defineProperty37(obj, key, value) {
 }
 function _toPropertyKey38(t) {
   var i = _toPrimitive38(t, "string");
-  return "symbol" == _typeof41(i) ? i : i + "";
+  return "symbol" == _typeof42(i) ? i : i + "";
 }
 function _toPrimitive38(t, r2) {
-  if ("object" != _typeof41(t) || !t) return t;
+  if ("object" != _typeof42(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof41(i)) return i;
+    if ("object" != _typeof42(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
 }
-var Scatter = /* @__PURE__ */ function(_PureComponent) {
-  function Scatter2() {
-    var _this;
-    _classCallCheck16(this, Scatter2);
-    for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
-      args[_key] = arguments[_key];
+function _extends25() {
+  _extends25 = Object.assign ? Object.assign.bind() : function(target) {
+    for (var i = 1; i < arguments.length; i++) {
+      var source = arguments[i];
+      for (var key in source) {
+        if (Object.prototype.hasOwnProperty.call(source, key)) {
+          target[key] = source[key];
+        }
+      }
     }
-    _this = _callSuper13(this, Scatter2, [].concat(args));
-    _defineProperty37(_this, "state", {
-      isAnimationFinished: false
-    });
-    _defineProperty37(_this, "handleAnimationEnd", function() {
-      _this.setState({
-        isAnimationFinished: true
-      });
-    });
-    _defineProperty37(_this, "handleAnimationStart", function() {
-      _this.setState({
-        isAnimationFinished: false
-      });
-    });
-    _defineProperty37(_this, "id", uniqueId("recharts-scatter-"));
-    return _this;
+    return target;
+  };
+  return _extends25.apply(this, arguments);
+}
+function XAxisImpl(_ref) {
+  var xAxisId = _ref.xAxisId;
+  var width = useChartWidth();
+  var height = useChartHeight();
+  var axisOptions = useXAxisOrThrow(xAxisId);
+  if (axisOptions == null) {
+    return null;
   }
-  _inherits14(Scatter2, _PureComponent);
-  return _createClass16(Scatter2, [{
-    key: "renderSymbolsStatically",
-    value: function renderSymbolsStatically(points) {
-      var _this2 = this;
-      var _this$props = this.props, shape = _this$props.shape, activeShape = _this$props.activeShape, activeIndex = _this$props.activeIndex;
-      var baseProps = filterProps(this.props, false);
-      return points.map(function(entry, i) {
-        var isActive = activeIndex === i;
-        var option = isActive ? activeShape : shape;
-        var props = _objectSpread34(_objectSpread34({}, baseProps), entry);
-        return /* @__PURE__ */ React33.createElement(Layer, _extends25({
-          className: "recharts-scatter-symbol",
-          key: "symbol-".concat(entry === null || entry === void 0 ? void 0 : entry.cx, "-").concat(entry === null || entry === void 0 ? void 0 : entry.cy, "-").concat(entry === null || entry === void 0 ? void 0 : entry.size, "-").concat(i)
-        }, adaptEventsOfChild(_this2.props, entry, i), {
-          role: "img"
-        }), /* @__PURE__ */ React33.createElement(ScatterSymbol, _extends25({
-          option,
-          isActive,
-          key: "symbol-".concat(i)
-        }, props)));
-      });
-    }
-  }, {
-    key: "renderSymbolsWithAnimation",
-    value: function renderSymbolsWithAnimation() {
-      var _this3 = this;
-      var _this$props2 = this.props, points = _this$props2.points, isAnimationActive = _this$props2.isAnimationActive, animationBegin = _this$props2.animationBegin, animationDuration = _this$props2.animationDuration, animationEasing = _this$props2.animationEasing, animationId = _this$props2.animationId;
-      var prevPoints = this.state.prevPoints;
-      return /* @__PURE__ */ React33.createElement(es6_default, {
-        begin: animationBegin,
-        duration: animationDuration,
-        isActive: isAnimationActive,
-        easing: animationEasing,
-        from: {
-          t: 0
-        },
-        to: {
-          t: 1
-        },
-        key: "pie-".concat(animationId),
-        onAnimationEnd: this.handleAnimationEnd,
-        onAnimationStart: this.handleAnimationStart
-      }, function(_ref) {
-        var t = _ref.t;
-        var stepData = points.map(function(entry, index) {
-          var prev = prevPoints && prevPoints[index];
-          if (prev) {
-            var interpolatorCx = interpolateNumber(prev.cx, entry.cx);
-            var interpolatorCy = interpolateNumber(prev.cy, entry.cy);
-            var interpolatorSize = interpolateNumber(prev.size, entry.size);
-            return _objectSpread34(_objectSpread34({}, entry), {}, {
-              cx: interpolatorCx(t),
-              cy: interpolatorCy(t),
-              size: interpolatorSize(t)
-            });
-          }
-          var interpolator = interpolateNumber(0, entry.size);
-          return _objectSpread34(_objectSpread34({}, entry), {}, {
-            size: interpolator(t)
-          });
-        });
-        return /* @__PURE__ */ React33.createElement(Layer, null, _this3.renderSymbolsStatically(stepData));
-      });
-    }
-  }, {
-    key: "renderSymbols",
-    value: function renderSymbols() {
-      var _this$props3 = this.props, points = _this$props3.points, isAnimationActive = _this$props3.isAnimationActive;
-      var prevPoints = this.state.prevPoints;
-      if (isAnimationActive && points && points.length && (!prevPoints || !(0, import_isEqual4.default)(prevPoints, points))) {
-        return this.renderSymbolsWithAnimation();
+  return (
+    // @ts-expect-error the axisOptions type is not exactly what CartesianAxis is expecting.
+    /* @__PURE__ */ React32.createElement(CartesianAxis, _extends25({}, axisOptions, {
+      className: clsx_default("recharts-".concat(axisOptions.axisType, " ").concat(axisOptions.axisType), axisOptions.className),
+      viewBox: {
+        x: 0,
+        y: 0,
+        width,
+        height
+      },
+      ticksGenerator: function ticksGenerator(axis) {
+        return getTicksOfAxis(axis, true);
       }
-      return this.renderSymbolsStatically(points);
-    }
-  }, {
-    key: "renderErrorBar",
-    value: function renderErrorBar() {
-      var isAnimationActive = this.props.isAnimationActive;
-      if (isAnimationActive && !this.state.isAnimationFinished) {
-        return null;
-      }
-      var _this$props4 = this.props, points = _this$props4.points, xAxis = _this$props4.xAxis, yAxis = _this$props4.yAxis, children = _this$props4.children;
-      var errorBarItems = findAllByType(children, ErrorBar);
-      if (!errorBarItems) {
-        return null;
-      }
-      return errorBarItems.map(function(item, i) {
-        var _item$props = item.props, direction = _item$props.direction, errorDataKey = _item$props.dataKey;
-        return /* @__PURE__ */ React33.cloneElement(item, {
-          key: "".concat(direction, "-").concat(errorDataKey, "-").concat(points[i]),
-          data: points,
-          xAxis,
-          yAxis,
-          layout: direction === "x" ? "vertical" : "horizontal",
-          dataPointFormatter: function dataPointFormatter(dataPoint, dataKey) {
-            return {
-              x: dataPoint.cx,
-              y: dataPoint.cy,
-              value: direction === "x" ? +dataPoint.node.x : +dataPoint.node.y,
-              errorVal: getValueByDataKey(dataPoint, dataKey)
-            };
-          }
-        });
-      });
-    }
-  }, {
-    key: "renderLine",
-    value: function renderLine3() {
-      var _this$props5 = this.props, points = _this$props5.points, line = _this$props5.line, lineType = _this$props5.lineType, lineJointType = _this$props5.lineJointType;
-      var scatterProps = filterProps(this.props, false);
-      var customLineProps = filterProps(line, false);
-      var linePoints, lineItem;
-      if (lineType === "joint") {
-        linePoints = points.map(function(entry) {
-          return {
-            x: entry.cx,
-            y: entry.cy
-          };
-        });
-      } else if (lineType === "fitting") {
-        var _getLinearRegression = getLinearRegression(points), xmin = _getLinearRegression.xmin, xmax = _getLinearRegression.xmax, a2 = _getLinearRegression.a, b = _getLinearRegression.b;
-        var linearExp = function linearExp2(x2) {
-          return a2 * x2 + b;
-        };
-        linePoints = [{
-          x: xmin,
-          y: linearExp(xmin)
-        }, {
-          x: xmax,
-          y: linearExp(xmax)
-        }];
-      }
-      var lineProps = _objectSpread34(_objectSpread34(_objectSpread34({}, scatterProps), {}, {
-        fill: "none",
-        stroke: scatterProps && scatterProps.fill
-      }, customLineProps), {}, {
-        points: linePoints
-      });
-      if (/* @__PURE__ */ React33.isValidElement(line)) {
-        lineItem = /* @__PURE__ */ React33.cloneElement(line, lineProps);
-      } else if ((0, import_isFunction17.default)(line)) {
-        lineItem = line(lineProps);
-      } else {
-        lineItem = /* @__PURE__ */ React33.createElement(Curve, _extends25({}, lineProps, {
-          type: lineJointType
-        }));
-      }
-      return /* @__PURE__ */ React33.createElement(Layer, {
-        className: "recharts-scatter-line",
-        key: "recharts-scatter-line"
-      }, lineItem);
-    }
-  }, {
+    }))
+  );
+}
+var XAxis = /* @__PURE__ */ function(_React$Component) {
+  function XAxis2() {
+    _classCallCheck16(this, XAxis2);
+    return _callSuper13(this, XAxis2, arguments);
+  }
+  _inherits14(XAxis2, _React$Component);
+  return _createClass16(XAxis2, [{
     key: "render",
     value: function render() {
-      var _this$props6 = this.props, hide = _this$props6.hide, points = _this$props6.points, line = _this$props6.line, className = _this$props6.className, xAxis = _this$props6.xAxis, yAxis = _this$props6.yAxis, left = _this$props6.left, top = _this$props6.top, width = _this$props6.width, height = _this$props6.height, id = _this$props6.id, isAnimationActive = _this$props6.isAnimationActive;
-      if (hide || !points || !points.length) {
-        return null;
-      }
-      var isAnimationFinished = this.state.isAnimationFinished;
-      var layerClass = clsx_default("recharts-scatter", className);
-      var needClipX = xAxis && xAxis.allowDataOverflow;
-      var needClipY = yAxis && yAxis.allowDataOverflow;
-      var needClip = needClipX || needClipY;
-      var clipPathId = (0, import_isNil10.default)(id) ? this.id : id;
-      return /* @__PURE__ */ React33.createElement(Layer, {
-        className: layerClass,
-        clipPath: needClip ? "url(#clipPath-".concat(clipPathId, ")") : null
-      }, needClipX || needClipY ? /* @__PURE__ */ React33.createElement("defs", null, /* @__PURE__ */ React33.createElement("clipPath", {
-        id: "clipPath-".concat(clipPathId)
-      }, /* @__PURE__ */ React33.createElement("rect", {
-        x: needClipX ? left : left - width / 2,
-        y: needClipY ? top : top - height / 2,
-        width: needClipX ? width : width * 2,
-        height: needClipY ? height : height * 2
-      }))) : null, line && this.renderLine(), this.renderErrorBar(), /* @__PURE__ */ React33.createElement(Layer, {
-        key: "recharts-scatter-symbols"
-      }, this.renderSymbols()), (!isAnimationActive || isAnimationFinished) && LabelList.renderCallByParent(this.props, points));
-    }
-  }], [{
-    key: "getDerivedStateFromProps",
-    value: function getDerivedStateFromProps(nextProps, prevState) {
-      if (nextProps.animationId !== prevState.prevAnimationId) {
-        return {
-          prevAnimationId: nextProps.animationId,
-          curPoints: nextProps.points,
-          prevPoints: prevState.curPoints
-        };
-      }
-      if (nextProps.points !== prevState.curPoints) {
-        return {
-          curPoints: nextProps.points
-        };
-      }
-      return null;
+      return /* @__PURE__ */ React32.createElement(XAxisImpl, this.props);
     }
   }]);
-}(PureComponent8);
-_Scatter = Scatter;
-_defineProperty37(Scatter, "displayName", "Scatter");
-_defineProperty37(Scatter, "defaultProps", {
-  xAxisId: 0,
-  yAxisId: 0,
-  zAxisId: 0,
-  legendType: "circle",
-  lineType: "joint",
-  lineJointType: "linear",
-  data: [],
-  shape: "circle",
+}(React32.Component);
+_defineProperty37(XAxis, "displayName", "XAxis");
+_defineProperty37(XAxis, "defaultProps", {
+  allowDecimals: true,
   hide: false,
-  isAnimationActive: !Global.isSsr,
-  animationBegin: 0,
-  animationDuration: 400,
-  animationEasing: "linear"
-});
-_defineProperty37(Scatter, "getComposedData", function(_ref2) {
-  var xAxis = _ref2.xAxis, yAxis = _ref2.yAxis, zAxis = _ref2.zAxis, item = _ref2.item, displayedData = _ref2.displayedData, xAxisTicks = _ref2.xAxisTicks, yAxisTicks = _ref2.yAxisTicks, offset = _ref2.offset;
-  var tooltipType = item.props.tooltipType;
-  var cells = findAllByType(item.props.children, Cell);
-  var xAxisDataKey = (0, import_isNil10.default)(xAxis.dataKey) ? item.props.dataKey : xAxis.dataKey;
-  var yAxisDataKey = (0, import_isNil10.default)(yAxis.dataKey) ? item.props.dataKey : yAxis.dataKey;
-  var zAxisDataKey = zAxis && zAxis.dataKey;
-  var defaultRangeZ = zAxis ? zAxis.range : ZAxis.defaultProps.range;
-  var defaultZ = defaultRangeZ && defaultRangeZ[0];
-  var xBandSize = xAxis.scale.bandwidth ? xAxis.scale.bandwidth() : 0;
-  var yBandSize = yAxis.scale.bandwidth ? yAxis.scale.bandwidth() : 0;
-  var points = displayedData.map(function(entry, index) {
-    var x2 = getValueByDataKey(entry, xAxisDataKey);
-    var y2 = getValueByDataKey(entry, yAxisDataKey);
-    var z = !(0, import_isNil10.default)(zAxisDataKey) && getValueByDataKey(entry, zAxisDataKey) || "-";
-    var tooltipPayload = [{
-      name: (0, import_isNil10.default)(xAxis.dataKey) ? item.props.name : xAxis.name || xAxis.dataKey,
-      unit: xAxis.unit || "",
-      value: x2,
-      payload: entry,
-      dataKey: xAxisDataKey,
-      type: tooltipType
-    }, {
-      name: (0, import_isNil10.default)(yAxis.dataKey) ? item.props.name : yAxis.name || yAxis.dataKey,
-      unit: yAxis.unit || "",
-      value: y2,
-      payload: entry,
-      dataKey: yAxisDataKey,
-      type: tooltipType
-    }];
-    if (z !== "-") {
-      tooltipPayload.push({
-        name: zAxis.name || zAxis.dataKey,
-        unit: zAxis.unit || "",
-        value: z,
-        payload: entry,
-        dataKey: zAxisDataKey,
-        type: tooltipType
-      });
-    }
-    var cx = getCateCoordinateOfLine({
-      axis: xAxis,
-      ticks: xAxisTicks,
-      bandSize: xBandSize,
-      entry,
-      index,
-      dataKey: xAxisDataKey
-    });
-    var cy = getCateCoordinateOfLine({
-      axis: yAxis,
-      ticks: yAxisTicks,
-      bandSize: yBandSize,
-      entry,
-      index,
-      dataKey: yAxisDataKey
-    });
-    var size = z !== "-" ? zAxis.scale(z) : defaultZ;
-    var radius = Math.sqrt(Math.max(size, 0) / Math.PI);
-    return _objectSpread34(_objectSpread34({}, entry), {}, {
-      cx,
-      cy,
-      x: cx - radius,
-      y: cy - radius,
-      xAxis,
-      yAxis,
-      zAxis,
-      width: 2 * radius,
-      height: 2 * radius,
-      size,
-      node: {
-        x: x2,
-        y: y2,
-        z
-      },
-      tooltipPayload,
-      tooltipPosition: {
-        x: cx,
-        y: cy
-      },
-      payload: entry
-    }, cells && cells[index] && cells[index].props);
-  });
-  return _objectSpread34({
-    points
-  }, offset);
+  orientation: "bottom",
+  width: 0,
+  height: 30,
+  mirror: false,
+  xAxisId: 0,
+  tickCount: 5,
+  type: "category",
+  padding: {
+    left: 0,
+    right: 0
+  },
+  allowDataOverflow: false,
+  scale: "auto",
+  reversed: false,
+  allowDuplicatedCategory: true
 });
 
-// node_modules/recharts/es6/cartesian/XAxis.js
-import * as React34 from "/api/widget-runtime/react.js";
-function _typeof42(o) {
+// node_modules/recharts/es6/cartesian/YAxis.js
+import * as React33 from "/api/widget-runtime/react.js";
+function _typeof43(o) {
   "@babel/helpers - typeof";
-  return _typeof42 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof43 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
     return typeof o2;
   } : function(o2) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof42(o);
+  }, _typeof43(o);
 }
 function _classCallCheck17(instance, Constructor) {
   if (!(instance instanceof Constructor)) {
@@ -22214,7 +22306,7 @@ function _callSuper14(t, o, e) {
   return o = _getPrototypeOf15(o), _possibleConstructorReturn15(t, _isNativeReflectConstruct15() ? Reflect.construct(o, e || [], _getPrototypeOf15(t).constructor) : o.apply(t, e));
 }
 function _possibleConstructorReturn15(self2, call) {
-  if (call && (_typeof42(call) === "object" || typeof call === "function")) {
+  if (call && (_typeof43(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
@@ -22233,12 +22325,12 @@ function _isNativeReflectConstruct15() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct15 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct15 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
 function _getPrototypeOf15(o) {
-  _getPrototypeOf15 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+  _getPrototypeOf15 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
   return _getPrototypeOf15(o);
@@ -22252,7 +22344,7 @@ function _inherits15(subClass, superClass) {
   if (superClass) _setPrototypeOf15(subClass, superClass);
 }
 function _setPrototypeOf15(o, p) {
-  _setPrototypeOf15 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+  _setPrototypeOf15 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
@@ -22269,14 +22361,14 @@ function _defineProperty38(obj, key, value) {
 }
 function _toPropertyKey39(t) {
   var i = _toPrimitive39(t, "string");
-  return "symbol" == _typeof42(i) ? i : i + "";
+  return "symbol" == _typeof43(i) ? i : i + "";
 }
 function _toPrimitive39(t, r2) {
-  if ("object" != _typeof42(t) || !t) return t;
+  if ("object" != _typeof43(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
     var i = e.call(t, r2 || "default");
-    if ("object" != _typeof42(i)) return i;
+    if ("object" != _typeof43(i)) return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r2 ? String : Number)(t);
@@ -22295,179 +22387,6 @@ function _extends26() {
   };
   return _extends26.apply(this, arguments);
 }
-function XAxisImpl(_ref) {
-  var xAxisId = _ref.xAxisId;
-  var width = useChartWidth();
-  var height = useChartHeight();
-  var axisOptions = useXAxisOrThrow(xAxisId);
-  if (axisOptions == null) {
-    return null;
-  }
-  return (
-    // @ts-expect-error the axisOptions type is not exactly what CartesianAxis is expecting.
-    /* @__PURE__ */ React34.createElement(CartesianAxis, _extends26({}, axisOptions, {
-      className: clsx_default("recharts-".concat(axisOptions.axisType, " ").concat(axisOptions.axisType), axisOptions.className),
-      viewBox: {
-        x: 0,
-        y: 0,
-        width,
-        height
-      },
-      ticksGenerator: function ticksGenerator(axis) {
-        return getTicksOfAxis(axis, true);
-      }
-    }))
-  );
-}
-var XAxis = /* @__PURE__ */ function(_React$Component) {
-  function XAxis2() {
-    _classCallCheck17(this, XAxis2);
-    return _callSuper14(this, XAxis2, arguments);
-  }
-  _inherits15(XAxis2, _React$Component);
-  return _createClass17(XAxis2, [{
-    key: "render",
-    value: function render() {
-      return /* @__PURE__ */ React34.createElement(XAxisImpl, this.props);
-    }
-  }]);
-}(React34.Component);
-_defineProperty38(XAxis, "displayName", "XAxis");
-_defineProperty38(XAxis, "defaultProps", {
-  allowDecimals: true,
-  hide: false,
-  orientation: "bottom",
-  width: 0,
-  height: 30,
-  mirror: false,
-  xAxisId: 0,
-  tickCount: 5,
-  type: "category",
-  padding: {
-    left: 0,
-    right: 0
-  },
-  allowDataOverflow: false,
-  scale: "auto",
-  reversed: false,
-  allowDuplicatedCategory: true
-});
-
-// node_modules/recharts/es6/cartesian/YAxis.js
-import * as React35 from "/api/widget-runtime/react.js";
-function _typeof43(o) {
-  "@babel/helpers - typeof";
-  return _typeof43 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
-    return typeof o2;
-  } : function(o2) {
-    return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-  }, _typeof43(o);
-}
-function _classCallCheck18(instance, Constructor) {
-  if (!(instance instanceof Constructor)) {
-    throw new TypeError("Cannot call a class as a function");
-  }
-}
-function _defineProperties18(target, props) {
-  for (var i = 0; i < props.length; i++) {
-    var descriptor = props[i];
-    descriptor.enumerable = descriptor.enumerable || false;
-    descriptor.configurable = true;
-    if ("value" in descriptor) descriptor.writable = true;
-    Object.defineProperty(target, _toPropertyKey40(descriptor.key), descriptor);
-  }
-}
-function _createClass18(Constructor, protoProps, staticProps) {
-  if (protoProps) _defineProperties18(Constructor.prototype, protoProps);
-  if (staticProps) _defineProperties18(Constructor, staticProps);
-  Object.defineProperty(Constructor, "prototype", { writable: false });
-  return Constructor;
-}
-function _callSuper15(t, o, e) {
-  return o = _getPrototypeOf16(o), _possibleConstructorReturn16(t, _isNativeReflectConstruct16() ? Reflect.construct(o, e || [], _getPrototypeOf16(t).constructor) : o.apply(t, e));
-}
-function _possibleConstructorReturn16(self2, call) {
-  if (call && (_typeof43(call) === "object" || typeof call === "function")) {
-    return call;
-  } else if (call !== void 0) {
-    throw new TypeError("Derived constructors may only return object or undefined");
-  }
-  return _assertThisInitialized16(self2);
-}
-function _assertThisInitialized16(self2) {
-  if (self2 === void 0) {
-    throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
-  }
-  return self2;
-}
-function _isNativeReflectConstruct16() {
-  try {
-    var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function() {
-    }));
-  } catch (t2) {
-  }
-  return (_isNativeReflectConstruct16 = function _isNativeReflectConstruct18() {
-    return !!t;
-  })();
-}
-function _getPrototypeOf16(o) {
-  _getPrototypeOf16 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
-    return o2.__proto__ || Object.getPrototypeOf(o2);
-  };
-  return _getPrototypeOf16(o);
-}
-function _inherits16(subClass, superClass) {
-  if (typeof superClass !== "function" && superClass !== null) {
-    throw new TypeError("Super expression must either be null or a function");
-  }
-  subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } });
-  Object.defineProperty(subClass, "prototype", { writable: false });
-  if (superClass) _setPrototypeOf16(subClass, superClass);
-}
-function _setPrototypeOf16(o, p) {
-  _setPrototypeOf16 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
-    o2.__proto__ = p2;
-    return o2;
-  };
-  return _setPrototypeOf16(o, p);
-}
-function _defineProperty39(obj, key, value) {
-  key = _toPropertyKey40(key);
-  if (key in obj) {
-    Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
-  } else {
-    obj[key] = value;
-  }
-  return obj;
-}
-function _toPropertyKey40(t) {
-  var i = _toPrimitive40(t, "string");
-  return "symbol" == _typeof43(i) ? i : i + "";
-}
-function _toPrimitive40(t, r2) {
-  if ("object" != _typeof43(t) || !t) return t;
-  var e = t[Symbol.toPrimitive];
-  if (void 0 !== e) {
-    var i = e.call(t, r2 || "default");
-    if ("object" != _typeof43(i)) return i;
-    throw new TypeError("@@toPrimitive must return a primitive value.");
-  }
-  return ("string" === r2 ? String : Number)(t);
-}
-function _extends27() {
-  _extends27 = Object.assign ? Object.assign.bind() : function(target) {
-    for (var i = 1; i < arguments.length; i++) {
-      var source = arguments[i];
-      for (var key in source) {
-        if (Object.prototype.hasOwnProperty.call(source, key)) {
-          target[key] = source[key];
-        }
-      }
-    }
-    return target;
-  };
-  return _extends27.apply(this, arguments);
-}
 var YAxisImpl = function YAxisImpl2(_ref) {
   var yAxisId = _ref.yAxisId;
   var width = useChartWidth();
@@ -22478,7 +22397,7 @@ var YAxisImpl = function YAxisImpl2(_ref) {
   }
   return (
     // @ts-expect-error the axisOptions type is not exactly what CartesianAxis is expecting.
-    /* @__PURE__ */ React35.createElement(CartesianAxis, _extends27({}, axisOptions, {
+    /* @__PURE__ */ React33.createElement(CartesianAxis, _extends26({}, axisOptions, {
       className: clsx_default("recharts-".concat(axisOptions.axisType, " ").concat(axisOptions.axisType), axisOptions.className),
       viewBox: {
         x: 0,
@@ -22494,19 +22413,19 @@ var YAxisImpl = function YAxisImpl2(_ref) {
 };
 var YAxis = /* @__PURE__ */ function(_React$Component) {
   function YAxis2() {
-    _classCallCheck18(this, YAxis2);
-    return _callSuper15(this, YAxis2, arguments);
+    _classCallCheck17(this, YAxis2);
+    return _callSuper14(this, YAxis2, arguments);
   }
-  _inherits16(YAxis2, _React$Component);
-  return _createClass18(YAxis2, [{
+  _inherits15(YAxis2, _React$Component);
+  return _createClass17(YAxis2, [{
     key: "render",
     value: function render() {
-      return /* @__PURE__ */ React35.createElement(YAxisImpl, this.props);
+      return /* @__PURE__ */ React33.createElement(YAxisImpl, this.props);
     }
   }]);
-}(React35.Component);
-_defineProperty39(YAxis, "displayName", "YAxis");
-_defineProperty39(YAxis, "defaultProps", {
+}(React33.Component);
+_defineProperty38(YAxis, "displayName", "YAxis");
+_defineProperty38(YAxis, "defaultProps", {
   allowDuplicatedCategory: true,
   allowDecimals: true,
   hide: false,
@@ -22533,30 +22452,30 @@ var import_range3 = __toESM(require_range());
 var import_get5 = __toESM(require_get());
 var import_sortBy3 = __toESM(require_sortBy());
 var import_throttle2 = __toESM(require_throttle());
-import React36, { Component as Component5, cloneElement as cloneElement7, isValidElement as isValidElement7, forwardRef as forwardRef2 } from "/api/widget-runtime/react.js";
+import React34, { Component as Component4, cloneElement as cloneElement7, isValidElement as isValidElement7, forwardRef as forwardRef2 } from "/api/widget-runtime/react.js";
 
 // node_modules/recharts/es6/util/DetectReferenceElementsDomain.js
-function _toConsumableArray9(arr) {
-  return _arrayWithoutHoles9(arr) || _iterableToArray10(arr) || _unsupportedIterableToArray18(arr) || _nonIterableSpread9();
+function _toConsumableArray10(arr) {
+  return _arrayWithoutHoles10(arr) || _iterableToArray11(arr) || _unsupportedIterableToArray19(arr) || _nonIterableSpread10();
 }
-function _nonIterableSpread9() {
+function _nonIterableSpread10() {
   throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
 }
-function _unsupportedIterableToArray18(o, minLen) {
+function _unsupportedIterableToArray19(o, minLen) {
   if (!o) return;
-  if (typeof o === "string") return _arrayLikeToArray18(o, minLen);
+  if (typeof o === "string") return _arrayLikeToArray19(o, minLen);
   var n = Object.prototype.toString.call(o).slice(8, -1);
   if (n === "Object" && o.constructor) n = o.constructor.name;
   if (n === "Map" || n === "Set") return Array.from(o);
-  if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray18(o, minLen);
+  if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray19(o, minLen);
 }
-function _iterableToArray10(iter) {
+function _iterableToArray11(iter) {
   if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter);
 }
-function _arrayWithoutHoles9(arr) {
-  if (Array.isArray(arr)) return _arrayLikeToArray18(arr);
+function _arrayWithoutHoles10(arr) {
+  if (Array.isArray(arr)) return _arrayLikeToArray19(arr);
 }
-function _arrayLikeToArray18(arr, len) {
+function _arrayLikeToArray19(arr, len) {
   if (len == null || len > arr.length) len = arr.length;
   for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i];
   return arr2;
@@ -22564,7 +22483,7 @@ function _arrayLikeToArray18(arr, len) {
 var detectReferenceElementsDomain = function detectReferenceElementsDomain2(children, domain, axisId, axisType, specifiedTicks) {
   var lines = findAllByType(children, ReferenceLine);
   var dots = findAllByType(children, ReferenceDot);
-  var elements = [].concat(_toConsumableArray9(lines), _toConsumableArray9(dots));
+  var elements = [].concat(_toConsumableArray10(lines), _toConsumableArray10(dots));
   var areas = findAllByType(children, ReferenceArea);
   var idKey = "".concat(axisType, "Id");
   var valueKey = axisType[0];
@@ -22615,28 +22534,28 @@ function _typeof44(o) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
   }, _typeof44(o);
 }
-function _classCallCheck19(instance, Constructor) {
+function _classCallCheck18(instance, Constructor) {
   if (!(instance instanceof Constructor)) {
     throw new TypeError("Cannot call a class as a function");
   }
 }
-function _defineProperties19(target, props) {
+function _defineProperties18(target, props) {
   for (var i = 0; i < props.length; i++) {
     var descriptor = props[i];
     descriptor.enumerable = descriptor.enumerable || false;
     descriptor.configurable = true;
     if ("value" in descriptor) descriptor.writable = true;
-    Object.defineProperty(target, _toPropertyKey41(descriptor.key), descriptor);
+    Object.defineProperty(target, _toPropertyKey40(descriptor.key), descriptor);
   }
 }
-function _createClass19(Constructor, protoProps, staticProps) {
-  if (protoProps) _defineProperties19(Constructor.prototype, protoProps);
-  if (staticProps) _defineProperties19(Constructor, staticProps);
+function _createClass18(Constructor, protoProps, staticProps) {
+  if (protoProps) _defineProperties18(Constructor.prototype, protoProps);
+  if (staticProps) _defineProperties18(Constructor, staticProps);
   Object.defineProperty(Constructor, "prototype", { writable: false });
   return Constructor;
 }
-function _defineProperty40(obj, key, value) {
-  key = _toPropertyKey41(key);
+function _defineProperty39(obj, key, value) {
+  key = _toPropertyKey40(key);
   if (key in obj) {
     Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
   } else {
@@ -22644,11 +22563,11 @@ function _defineProperty40(obj, key, value) {
   }
   return obj;
 }
-function _toPropertyKey41(t) {
-  var i = _toPrimitive41(t, "string");
+function _toPropertyKey40(t) {
+  var i = _toPrimitive40(t, "string");
   return "symbol" == _typeof44(i) ? i : i + "";
 }
-function _toPrimitive41(t, r2) {
+function _toPrimitive40(t, r2) {
   if ("object" != _typeof44(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
@@ -22660,12 +22579,12 @@ function _toPrimitive41(t, r2) {
 }
 var AccessibilityManager = /* @__PURE__ */ function() {
   function AccessibilityManager2() {
-    _classCallCheck19(this, AccessibilityManager2);
-    _defineProperty40(this, "activeIndex", 0);
-    _defineProperty40(this, "coordinateList", []);
-    _defineProperty40(this, "layout", "horizontal");
+    _classCallCheck18(this, AccessibilityManager2);
+    _defineProperty39(this, "activeIndex", 0);
+    _defineProperty39(this, "coordinateList", []);
+    _defineProperty39(this, "layout", "horizontal");
   }
-  return _createClass19(AccessibilityManager2, [{
+  return _createClass18(AccessibilityManager2, [{
     key: "setDetails",
     value: function setDetails(_ref) {
       var _ref2;
@@ -22752,7 +22671,7 @@ function isDomainSpecifiedByUser(domain, allowDataOverflow, axisType) {
 }
 
 // node_modules/recharts/es6/component/Cursor.js
-import { cloneElement as cloneElement6, createElement as createElement7, isValidElement as isValidElement6 } from "/api/widget-runtime/react.js";
+import { cloneElement as cloneElement6, createElement as createElement6, isValidElement as isValidElement6 } from "/api/widget-runtime/react.js";
 
 // node_modules/recharts/es6/util/cursor/getCursorRectangle.js
 function getCursorRectangle(layout, activeCoordinate, offset, tooltipAxisBandSize) {
@@ -22840,15 +22759,15 @@ function _objectSpread35(e) {
   for (var r2 = 1; r2 < arguments.length; r2++) {
     var t = null != arguments[r2] ? arguments[r2] : {};
     r2 % 2 ? ownKeys35(Object(t), true).forEach(function(r3) {
-      _defineProperty41(e, r3, t[r3]);
+      _defineProperty40(e, r3, t[r3]);
     }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys35(Object(t)).forEach(function(r3) {
       Object.defineProperty(e, r3, Object.getOwnPropertyDescriptor(t, r3));
     });
   }
   return e;
 }
-function _defineProperty41(obj, key, value) {
-  key = _toPropertyKey42(key);
+function _defineProperty40(obj, key, value) {
+  key = _toPropertyKey41(key);
   if (key in obj) {
     Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
   } else {
@@ -22856,11 +22775,11 @@ function _defineProperty41(obj, key, value) {
   }
   return obj;
 }
-function _toPropertyKey42(t) {
-  var i = _toPrimitive42(t, "string");
+function _toPropertyKey41(t) {
+  var i = _toPrimitive41(t, "string");
   return "symbol" == _typeof45(i) ? i : i + "";
 }
-function _toPrimitive42(t, r2) {
+function _toPrimitive41(t, r2) {
   if ("object" != _typeof45(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
@@ -22910,12 +22829,12 @@ function Cursor(props) {
     payloadIndex: activeTooltipIndex,
     className: clsx_default("recharts-tooltip-cursor", elementPropsCursor.className)
   });
-  return /* @__PURE__ */ isValidElement6(elementPropsCursor) ? /* @__PURE__ */ cloneElement6(elementPropsCursor, cursorProps) : /* @__PURE__ */ createElement7(cursorComp, cursorProps);
+  return /* @__PURE__ */ isValidElement6(elementPropsCursor) ? /* @__PURE__ */ cloneElement6(elementPropsCursor, cursorProps) : /* @__PURE__ */ createElement6(cursorComp, cursorProps);
 }
 
 // node_modules/recharts/es6/chart/generateCategoricalChart.js
 var _excluded19 = ["item"];
-var _excluded26 = ["children", "className", "width", "height", "style", "compact", "title", "desc"];
+var _excluded27 = ["children", "className", "width", "height", "style", "compact", "title", "desc"];
 function _typeof46(o) {
   "@babel/helpers - typeof";
   return _typeof46 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
@@ -22924,8 +22843,8 @@ function _typeof46(o) {
     return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
   }, _typeof46(o);
 }
-function _extends28() {
-  _extends28 = Object.assign ? Object.assign.bind() : function(target) {
+function _extends27() {
+  _extends27 = Object.assign ? Object.assign.bind() : function(target) {
     for (var i = 1; i < arguments.length; i++) {
       var source = arguments[i];
       for (var key in source) {
@@ -22936,10 +22855,10 @@ function _extends28() {
     }
     return target;
   };
-  return _extends28.apply(this, arguments);
+  return _extends27.apply(this, arguments);
 }
 function _slicedToArray12(arr, i) {
-  return _arrayWithHoles13(arr) || _iterableToArrayLimit12(arr, i) || _unsupportedIterableToArray19(arr, i) || _nonIterableRest13();
+  return _arrayWithHoles13(arr) || _iterableToArrayLimit12(arr, i) || _unsupportedIterableToArray20(arr, i) || _nonIterableRest13();
 }
 function _nonIterableRest13() {
   throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
@@ -22994,95 +22913,95 @@ function _objectWithoutPropertiesLoose18(source, excluded) {
   }
   return target;
 }
-function _classCallCheck20(instance, Constructor) {
+function _classCallCheck19(instance, Constructor) {
   if (!(instance instanceof Constructor)) {
     throw new TypeError("Cannot call a class as a function");
   }
 }
-function _defineProperties20(target, props) {
+function _defineProperties19(target, props) {
   for (var i = 0; i < props.length; i++) {
     var descriptor = props[i];
     descriptor.enumerable = descriptor.enumerable || false;
     descriptor.configurable = true;
     if ("value" in descriptor) descriptor.writable = true;
-    Object.defineProperty(target, _toPropertyKey43(descriptor.key), descriptor);
+    Object.defineProperty(target, _toPropertyKey42(descriptor.key), descriptor);
   }
 }
-function _createClass20(Constructor, protoProps, staticProps) {
-  if (protoProps) _defineProperties20(Constructor.prototype, protoProps);
-  if (staticProps) _defineProperties20(Constructor, staticProps);
+function _createClass19(Constructor, protoProps, staticProps) {
+  if (protoProps) _defineProperties19(Constructor.prototype, protoProps);
+  if (staticProps) _defineProperties19(Constructor, staticProps);
   Object.defineProperty(Constructor, "prototype", { writable: false });
   return Constructor;
 }
-function _callSuper16(t, o, e) {
-  return o = _getPrototypeOf17(o), _possibleConstructorReturn17(t, _isNativeReflectConstruct17() ? Reflect.construct(o, e || [], _getPrototypeOf17(t).constructor) : o.apply(t, e));
+function _callSuper15(t, o, e) {
+  return o = _getPrototypeOf16(o), _possibleConstructorReturn16(t, _isNativeReflectConstruct16() ? Reflect.construct(o, e || [], _getPrototypeOf16(t).constructor) : o.apply(t, e));
 }
-function _possibleConstructorReturn17(self2, call) {
+function _possibleConstructorReturn16(self2, call) {
   if (call && (_typeof46(call) === "object" || typeof call === "function")) {
     return call;
   } else if (call !== void 0) {
     throw new TypeError("Derived constructors may only return object or undefined");
   }
-  return _assertThisInitialized17(self2);
+  return _assertThisInitialized16(self2);
 }
-function _assertThisInitialized17(self2) {
+function _assertThisInitialized16(self2) {
   if (self2 === void 0) {
     throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
   }
   return self2;
 }
-function _isNativeReflectConstruct17() {
+function _isNativeReflectConstruct16() {
   try {
     var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function() {
     }));
   } catch (t2) {
   }
-  return (_isNativeReflectConstruct17 = function _isNativeReflectConstruct18() {
+  return (_isNativeReflectConstruct16 = function _isNativeReflectConstruct17() {
     return !!t;
   })();
 }
-function _getPrototypeOf17(o) {
-  _getPrototypeOf17 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf18(o2) {
+function _getPrototypeOf16(o) {
+  _getPrototypeOf16 = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf17(o2) {
     return o2.__proto__ || Object.getPrototypeOf(o2);
   };
-  return _getPrototypeOf17(o);
+  return _getPrototypeOf16(o);
 }
-function _inherits17(subClass, superClass) {
+function _inherits16(subClass, superClass) {
   if (typeof superClass !== "function" && superClass !== null) {
     throw new TypeError("Super expression must either be null or a function");
   }
   subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } });
   Object.defineProperty(subClass, "prototype", { writable: false });
-  if (superClass) _setPrototypeOf17(subClass, superClass);
+  if (superClass) _setPrototypeOf16(subClass, superClass);
 }
-function _setPrototypeOf17(o, p) {
-  _setPrototypeOf17 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf18(o2, p2) {
+function _setPrototypeOf16(o, p) {
+  _setPrototypeOf16 = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf17(o2, p2) {
     o2.__proto__ = p2;
     return o2;
   };
-  return _setPrototypeOf17(o, p);
+  return _setPrototypeOf16(o, p);
 }
-function _toConsumableArray10(arr) {
-  return _arrayWithoutHoles10(arr) || _iterableToArray11(arr) || _unsupportedIterableToArray19(arr) || _nonIterableSpread10();
+function _toConsumableArray11(arr) {
+  return _arrayWithoutHoles11(arr) || _iterableToArray12(arr) || _unsupportedIterableToArray20(arr) || _nonIterableSpread11();
 }
-function _nonIterableSpread10() {
+function _nonIterableSpread11() {
   throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
 }
-function _unsupportedIterableToArray19(o, minLen) {
+function _unsupportedIterableToArray20(o, minLen) {
   if (!o) return;
-  if (typeof o === "string") return _arrayLikeToArray19(o, minLen);
+  if (typeof o === "string") return _arrayLikeToArray20(o, minLen);
   var n = Object.prototype.toString.call(o).slice(8, -1);
   if (n === "Object" && o.constructor) n = o.constructor.name;
   if (n === "Map" || n === "Set") return Array.from(o);
-  if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray19(o, minLen);
+  if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray20(o, minLen);
 }
-function _iterableToArray11(iter) {
+function _iterableToArray12(iter) {
   if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter);
 }
-function _arrayWithoutHoles10(arr) {
-  if (Array.isArray(arr)) return _arrayLikeToArray19(arr);
+function _arrayWithoutHoles11(arr) {
+  if (Array.isArray(arr)) return _arrayLikeToArray20(arr);
 }
-function _arrayLikeToArray19(arr, len) {
+function _arrayLikeToArray20(arr, len) {
   if (len == null || len > arr.length) len = arr.length;
   for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i];
   return arr2;
@@ -23101,15 +23020,15 @@ function _objectSpread36(e) {
   for (var r2 = 1; r2 < arguments.length; r2++) {
     var t = null != arguments[r2] ? arguments[r2] : {};
     r2 % 2 ? ownKeys36(Object(t), true).forEach(function(r3) {
-      _defineProperty42(e, r3, t[r3]);
+      _defineProperty41(e, r3, t[r3]);
     }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys36(Object(t)).forEach(function(r3) {
       Object.defineProperty(e, r3, Object.getOwnPropertyDescriptor(t, r3));
     });
   }
   return e;
 }
-function _defineProperty42(obj, key, value) {
-  key = _toPropertyKey43(key);
+function _defineProperty41(obj, key, value) {
+  key = _toPropertyKey42(key);
   if (key in obj) {
     Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
   } else {
@@ -23117,11 +23036,11 @@ function _defineProperty42(obj, key, value) {
   }
   return obj;
 }
-function _toPropertyKey43(t) {
-  var i = _toPrimitive43(t, "string");
+function _toPropertyKey42(t) {
+  var i = _toPrimitive42(t, "string");
   return "symbol" == _typeof46(i) ? i : i + "";
 }
-function _toPrimitive43(t, r2) {
+function _toPrimitive42(t, r2) {
   if ("object" != _typeof46(t) || !t) return t;
   var e = t[Symbol.toPrimitive];
   if (void 0 !== e) {
@@ -23197,7 +23116,7 @@ var getDisplayedData = function getDisplayedData2(data, _ref) {
   var itemsData = (graphicalItems !== null && graphicalItems !== void 0 ? graphicalItems : []).reduce(function(result, child) {
     var itemData = child.props.data;
     if (itemData && itemData.length) {
-      return [].concat(_toConsumableArray10(result), _toConsumableArray10(itemData));
+      return [].concat(_toConsumableArray11(result), _toConsumableArray11(itemData));
     }
     return result;
   }, []);
@@ -23236,7 +23155,7 @@ var getTooltipContent = function getTooltipContent2(state, chartData, activeInde
     if (!payload) {
       return result;
     }
-    return [].concat(_toConsumableArray10(result), [getTooltipItem(child, payload)]);
+    return [].concat(_toConsumableArray11(result), [getTooltipItem(child, payload)]);
   }, []);
 };
 var getTooltipData = function getTooltipData2(state, chartData, layout, rangeObj) {
@@ -23302,13 +23221,13 @@ var getAxisMapByAxes = function getAxisMapByAxes2(props, _ref2) {
             domain = (0, import_range3.default)(0, len);
           } else if (!allowDuplicatedCategory) {
             domain = parseDomainOfCategoryAxis(childDomain, domain, child).reduce(function(finalDomain, entry) {
-              return finalDomain.indexOf(entry) >= 0 ? finalDomain : [].concat(_toConsumableArray10(finalDomain), [entry]);
+              return finalDomain.indexOf(entry) >= 0 ? finalDomain : [].concat(_toConsumableArray11(finalDomain), [entry]);
             }, []);
           }
         } else if (type === "category") {
           if (!allowDuplicatedCategory) {
             domain = parseDomainOfCategoryAxis(childDomain, domain, child).reduce(function(finalDomain, entry) {
-              return finalDomain.indexOf(entry) >= 0 || entry === "" || (0, import_isNil11.default)(entry) ? finalDomain : [].concat(_toConsumableArray10(finalDomain), [entry]);
+              return finalDomain.indexOf(entry) >= 0 || entry === "" || (0, import_isNil11.default)(entry) ? finalDomain : [].concat(_toConsumableArray11(finalDomain), [entry]);
             }, []);
           } else {
             domain = domain.filter(function(entry) {
@@ -23355,7 +23274,7 @@ var getAxisMapByAxes = function getAxisMapByAxes2(props, _ref2) {
         }
       }
     }
-    return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty42({}, axisId, _objectSpread36(_objectSpread36({}, childProps), {}, {
+    return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty41({}, axisId, _objectSpread36(_objectSpread36({}, childProps), {}, {
       axisType,
       domain,
       categoricalDomain,
@@ -23398,7 +23317,7 @@ var getAxisMapByItems = function getAxisMapByItems2(props, _ref3) {
         }), "number", layout), Axis.defaultProps.allowDataOverflow);
         domain = detectReferenceElementsDomain(children, domain, axisId, axisType);
       }
-      return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty42({}, axisId, _objectSpread36(_objectSpread36({
+      return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty41({}, axisId, _objectSpread36(_objectSpread36({
         axisType
       }, Axis.defaultProps), {}, {
         hide: true,
@@ -23523,7 +23442,7 @@ var calculateOffset = function calculateOffset2(_ref5, prevLegendBBox) {
     var entry = yAxisMap[id];
     var orientation = entry.orientation;
     if (!entry.mirror && !entry.hide) {
-      return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty42({}, orientation, result[orientation] + entry.width));
+      return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty41({}, orientation, result[orientation] + entry.width));
     }
     return result;
   }, {
@@ -23534,7 +23453,7 @@ var calculateOffset = function calculateOffset2(_ref5, prevLegendBBox) {
     var entry = xAxisMap[id];
     var orientation = entry.orientation;
     if (!entry.mirror && !entry.hide) {
-      return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty42({}, orientation, (0, import_get5.default)(result, "".concat(orientation)) + entry.height));
+      return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty41({}, orientation, (0, import_get5.default)(result, "".concat(orientation)) + entry.height));
     }
     return result;
   }, {
@@ -23596,7 +23515,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           "Id on the targeted graphical component "
         ).concat((_item$type$displayNam = item === null || item === void 0 || (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.displayName) !== null && _item$type$displayNam !== void 0 ? _item$type$displayNam : "")) : invariant(false) : void 0;
         var axis = axisMap[id];
-        return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty42(_defineProperty42({}, entry.axisType, axis), "".concat(entry.axisType, "Ticks"), getTicksOfAxis(axis)));
+        return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty41(_defineProperty41({}, entry.axisType, axis), "".concat(entry.axisType, "Ticks"), getTicksOfAxis(axis)));
       }, axisObjInitialValue);
       var cateAxis = axisObj[cateAxisName];
       var cateTicks = axisObj["".concat(cateAxisName, "Ticks")];
@@ -23645,7 +23564,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
             layout,
             dataStartIndex,
             dataEndIndex
-          }))), {}, _defineProperty42(_defineProperty42(_defineProperty42({
+          }))), {}, _defineProperty41(_defineProperty41(_defineProperty41({
             key: item.key || "item-".concat(index)
           }, numericAxisName, axisObj[numericAxisName]), cateAxisName, axisObj[cateAxisName]), "animationId", updateId)),
           childIndex: parseChildIndex(item, props.children),
@@ -23668,7 +23587,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
     var stackGroups = getStackGroupsByAxisId(data, graphicalItems, "".concat(numericAxisName, "Id"), "".concat(cateAxisName, "Id"), stackOffset, reverseStackOrder);
     var axisObj = axisComponents.reduce(function(result, entry) {
       var name = "".concat(entry.axisType, "Map");
-      return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty42({}, name, getAxisMap(props, _objectSpread36(_objectSpread36({}, entry), {}, {
+      return _objectSpread36(_objectSpread36({}, result), {}, _defineProperty41({}, name, getAxisMap(props, _objectSpread36(_objectSpread36({}, entry), {}, {
         graphicalItems,
         stackGroups: entry.axisType === numericAxisName && stackGroups,
         dataStartIndex,
@@ -23703,11 +23622,11 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
     function CategoricalChartWrapper2(_props) {
       var _props$id, _props$throttleDelay;
       var _this;
-      _classCallCheck20(this, CategoricalChartWrapper2);
-      _this = _callSuper16(this, CategoricalChartWrapper2, [_props]);
-      _defineProperty42(_this, "eventEmitterSymbol", Symbol("rechartsEventEmitter"));
-      _defineProperty42(_this, "accessibilityManager", new AccessibilityManager());
-      _defineProperty42(_this, "handleLegendBBoxUpdate", function(box) {
+      _classCallCheck19(this, CategoricalChartWrapper2);
+      _this = _callSuper15(this, CategoricalChartWrapper2, [_props]);
+      _defineProperty41(_this, "eventEmitterSymbol", Symbol("rechartsEventEmitter"));
+      _defineProperty41(_this, "accessibilityManager", new AccessibilityManager());
+      _defineProperty41(_this, "handleLegendBBoxUpdate", function(box) {
         if (box) {
           var _this$state = _this.state, dataStartIndex = _this$state.dataStartIndex, dataEndIndex = _this$state.dataEndIndex, updateId = _this$state.updateId;
           _this.setState(_objectSpread36({
@@ -23722,7 +23641,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           }))));
         }
       });
-      _defineProperty42(_this, "handleReceiveSyncEvent", function(cId, data, emitter) {
+      _defineProperty41(_this, "handleReceiveSyncEvent", function(cId, data, emitter) {
         if (_this.props.syncId === cId) {
           if (emitter === _this.eventEmitterSymbol && typeof _this.props.syncMethod !== "function") {
             return;
@@ -23730,7 +23649,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           _this.applySyncEvent(data);
         }
       });
-      _defineProperty42(_this, "handleBrushChange", function(_ref9) {
+      _defineProperty41(_this, "handleBrushChange", function(_ref9) {
         var startIndex = _ref9.startIndex, endIndex = _ref9.endIndex;
         if (startIndex !== _this.state.dataStartIndex || endIndex !== _this.state.dataEndIndex) {
           var updateId = _this.state.updateId;
@@ -23751,7 +23670,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           });
         }
       });
-      _defineProperty42(_this, "handleMouseEnter", function(e) {
+      _defineProperty41(_this, "handleMouseEnter", function(e) {
         var mouse = _this.getMouseInfo(e);
         if (mouse) {
           var _nextState = _objectSpread36(_objectSpread36({}, mouse), {}, {
@@ -23765,7 +23684,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           }
         }
       });
-      _defineProperty42(_this, "triggeredAfterMouseMove", function(e) {
+      _defineProperty41(_this, "triggeredAfterMouseMove", function(e) {
         var mouse = _this.getMouseInfo(e);
         var nextState = mouse ? _objectSpread36(_objectSpread36({}, mouse), {}, {
           isTooltipActive: true
@@ -23779,7 +23698,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           onMouseMove(nextState, e);
         }
       });
-      _defineProperty42(_this, "handleItemMouseEnter", function(el) {
+      _defineProperty41(_this, "handleItemMouseEnter", function(el) {
         _this.setState(function() {
           return {
             isTooltipActive: true,
@@ -23792,18 +23711,18 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           };
         });
       });
-      _defineProperty42(_this, "handleItemMouseLeave", function() {
+      _defineProperty41(_this, "handleItemMouseLeave", function() {
         _this.setState(function() {
           return {
             isTooltipActive: false
           };
         });
       });
-      _defineProperty42(_this, "handleMouseMove", function(e) {
+      _defineProperty41(_this, "handleMouseMove", function(e) {
         e.persist();
         _this.throttleTriggeredAfterMouseMove(e);
       });
-      _defineProperty42(_this, "handleMouseLeave", function(e) {
+      _defineProperty41(_this, "handleMouseLeave", function(e) {
         _this.throttleTriggeredAfterMouseMove.cancel();
         var nextState = {
           isTooltipActive: false
@@ -23815,7 +23734,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           onMouseLeave(nextState, e);
         }
       });
-      _defineProperty42(_this, "handleOuterEvent", function(e) {
+      _defineProperty41(_this, "handleOuterEvent", function(e) {
         var eventName = getReactEventByType(e);
         var event = (0, import_get5.default)(_this.props, "".concat(eventName));
         if (eventName && (0, import_isFunction18.default)(event)) {
@@ -23829,7 +23748,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           event((_mouse = mouse) !== null && _mouse !== void 0 ? _mouse : {}, e);
         }
       });
-      _defineProperty42(_this, "handleClick", function(e) {
+      _defineProperty41(_this, "handleClick", function(e) {
         var mouse = _this.getMouseInfo(e);
         if (mouse) {
           var _nextState2 = _objectSpread36(_objectSpread36({}, mouse), {}, {
@@ -23843,55 +23762,55 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           }
         }
       });
-      _defineProperty42(_this, "handleMouseDown", function(e) {
+      _defineProperty41(_this, "handleMouseDown", function(e) {
         var onMouseDown = _this.props.onMouseDown;
         if ((0, import_isFunction18.default)(onMouseDown)) {
           var _nextState3 = _this.getMouseInfo(e);
           onMouseDown(_nextState3, e);
         }
       });
-      _defineProperty42(_this, "handleMouseUp", function(e) {
+      _defineProperty41(_this, "handleMouseUp", function(e) {
         var onMouseUp = _this.props.onMouseUp;
         if ((0, import_isFunction18.default)(onMouseUp)) {
           var _nextState4 = _this.getMouseInfo(e);
           onMouseUp(_nextState4, e);
         }
       });
-      _defineProperty42(_this, "handleTouchMove", function(e) {
+      _defineProperty41(_this, "handleTouchMove", function(e) {
         if (e.changedTouches != null && e.changedTouches.length > 0) {
           _this.throttleTriggeredAfterMouseMove(e.changedTouches[0]);
         }
       });
-      _defineProperty42(_this, "handleTouchStart", function(e) {
+      _defineProperty41(_this, "handleTouchStart", function(e) {
         if (e.changedTouches != null && e.changedTouches.length > 0) {
           _this.handleMouseDown(e.changedTouches[0]);
         }
       });
-      _defineProperty42(_this, "handleTouchEnd", function(e) {
+      _defineProperty41(_this, "handleTouchEnd", function(e) {
         if (e.changedTouches != null && e.changedTouches.length > 0) {
           _this.handleMouseUp(e.changedTouches[0]);
         }
       });
-      _defineProperty42(_this, "handleDoubleClick", function(e) {
+      _defineProperty41(_this, "handleDoubleClick", function(e) {
         var onDoubleClick = _this.props.onDoubleClick;
         if ((0, import_isFunction18.default)(onDoubleClick)) {
           var _nextState5 = _this.getMouseInfo(e);
           onDoubleClick(_nextState5, e);
         }
       });
-      _defineProperty42(_this, "handleContextMenu", function(e) {
+      _defineProperty41(_this, "handleContextMenu", function(e) {
         var onContextMenu = _this.props.onContextMenu;
         if ((0, import_isFunction18.default)(onContextMenu)) {
           var _nextState6 = _this.getMouseInfo(e);
           onContextMenu(_nextState6, e);
         }
       });
-      _defineProperty42(_this, "triggerSyncEvent", function(data) {
+      _defineProperty41(_this, "triggerSyncEvent", function(data) {
         if (_this.props.syncId !== void 0) {
           eventCenter.emit(SYNC_EVENT, _this.props.syncId, data, _this.eventEmitterSymbol);
         }
       });
-      _defineProperty42(_this, "applySyncEvent", function(data) {
+      _defineProperty41(_this, "applySyncEvent", function(data) {
         var _this$props = _this.props, layout = _this$props.layout, syncMethod = _this$props.syncMethod;
         var updateId = _this.state.updateId;
         var dataStartIndex = data.dataStartIndex, dataEndIndex = data.dataEndIndex;
@@ -23945,14 +23864,14 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           _this.setState(data);
         }
       });
-      _defineProperty42(_this, "renderCursor", function(element) {
+      _defineProperty41(_this, "renderCursor", function(element) {
         var _element$props$active;
         var _this$state3 = _this.state, isTooltipActive = _this$state3.isTooltipActive, activeCoordinate = _this$state3.activeCoordinate, activePayload = _this$state3.activePayload, offset = _this$state3.offset, activeTooltipIndex = _this$state3.activeTooltipIndex, tooltipAxisBandSize = _this$state3.tooltipAxisBandSize;
         var tooltipEventType = _this.getTooltipEventType();
         var isActive = (_element$props$active = element.props.active) !== null && _element$props$active !== void 0 ? _element$props$active : isTooltipActive;
         var layout = _this.props.layout;
         var key = element.key || "_recharts-cursor";
-        return /* @__PURE__ */ React36.createElement(Cursor, {
+        return /* @__PURE__ */ React34.createElement(Cursor, {
           key,
           activeCoordinate,
           activePayload,
@@ -23966,7 +23885,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           tooltipEventType
         });
       });
-      _defineProperty42(_this, "renderPolarAxis", function(element, displayName, index) {
+      _defineProperty41(_this, "renderPolarAxis", function(element, displayName, index) {
         var axisType = (0, import_get5.default)(element, "type.axisType");
         var axisMap = (0, import_get5.default)(_this.state, "".concat(axisType, "Map"));
         var elementDefaultProps = element.type.defaultProps;
@@ -23978,7 +23897,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           ticks: getTicksOfAxis(axisOption, true)
         }));
       });
-      _defineProperty42(_this, "renderPolarGrid", function(element) {
+      _defineProperty41(_this, "renderPolarGrid", function(element) {
         var _element$props = element.props, radialLines = _element$props.radialLines, polarAngles = _element$props.polarAngles, polarRadius = _element$props.polarRadius;
         var _this$state4 = _this.state, radiusAxisMap = _this$state4.radiusAxisMap, angleAxisMap = _this$state4.angleAxisMap;
         var radiusAxis = getAnyElementOfObject(radiusAxisMap);
@@ -23999,7 +23918,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           radialLines
         });
       });
-      _defineProperty42(_this, "renderLegend", function() {
+      _defineProperty41(_this, "renderLegend", function() {
         var formattedGraphicalItems = _this.state.formattedGraphicalItems;
         var _this$props2 = _this.props, children = _this$props2.children, width = _this$props2.width, height = _this$props2.height;
         var margin = _this.props.margin || {};
@@ -24021,7 +23940,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           onBBoxUpdate: _this.handleLegendBBoxUpdate
         }));
       });
-      _defineProperty42(_this, "renderTooltip", function() {
+      _defineProperty41(_this, "renderTooltip", function() {
         var _tooltipItem$props$ac;
         var _this$props3 = _this.props, children = _this$props3.children, accessibilityLayer = _this$props3.accessibilityLayer;
         var tooltipItem = findChildByType(children, Tooltip);
@@ -24042,7 +23961,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           accessibilityLayer
         });
       });
-      _defineProperty42(_this, "renderBrush", function(element) {
+      _defineProperty41(_this, "renderBrush", function(element) {
         var _this$props4 = _this.props, margin = _this$props4.margin, data = _this$props4.data;
         var _this$state6 = _this.state, offset = _this$state6.offset, dataStartIndex = _this$state6.dataStartIndex, dataEndIndex = _this$state6.dataEndIndex, updateId = _this$state6.updateId;
         return /* @__PURE__ */ cloneElement7(element, {
@@ -24057,7 +23976,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           updateId: "brush-".concat(updateId)
         });
       });
-      _defineProperty42(_this, "renderReferenceElement", function(element, displayName, index) {
+      _defineProperty41(_this, "renderReferenceElement", function(element, displayName, index) {
         if (!element) {
           return null;
         }
@@ -24078,7 +23997,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           clipPathId
         });
       });
-      _defineProperty42(_this, "renderActivePoints", function(_ref10) {
+      _defineProperty41(_this, "renderActivePoints", function(_ref10) {
         var item = _ref10.item, activePoint = _ref10.activePoint, basePoint = _ref10.basePoint, childIndex = _ref10.childIndex, isRange = _ref10.isRange;
         var result = [];
         var key = item.props.key;
@@ -24107,7 +24026,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         }
         return result;
       });
-      _defineProperty42(_this, "renderGraphicChild", function(element, displayName, index) {
+      _defineProperty41(_this, "renderGraphicChild", function(element, displayName, index) {
         var item = _this.filterFormatItem(element, displayName, index);
         if (!item) {
           return null;
@@ -24153,7 +24072,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
               })), null, null];
             }
             if (!(0, import_isNil11.default)(activePoint)) {
-              return [graphicalItem].concat(_toConsumableArray10(_this.renderActivePoints({
+              return [graphicalItem].concat(_toConsumableArray11(_this.renderActivePoints({
                 item,
                 activePoint,
                 basePoint,
@@ -24177,12 +24096,12 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         }
         return [graphicalItem, null];
       });
-      _defineProperty42(_this, "renderCustomized", function(element, displayName, index) {
+      _defineProperty41(_this, "renderCustomized", function(element, displayName, index) {
         return /* @__PURE__ */ cloneElement7(element, _objectSpread36(_objectSpread36({
           key: "recharts-customized-".concat(index)
         }, _this.props), _this.state));
       });
-      _defineProperty42(_this, "renderMap", {
+      _defineProperty41(_this, "renderMap", {
         CartesianGrid: {
           handler: renderAsIs,
           once: true
@@ -24253,8 +24172,8 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
       _this.state = {};
       return _this;
     }
-    _inherits17(CategoricalChartWrapper2, _Component);
-    return _createClass20(CategoricalChartWrapper2, [{
+    _inherits16(CategoricalChartWrapper2, _Component);
+    return _createClass19(CategoricalChartWrapper2, [{
       key: "componentDidMount",
       value: function componentDidMount() {
         var _this$props$margin$le, _this$props$margin$to;
@@ -24484,9 +24403,9 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
       value: function renderClipPath() {
         var clipPathId = this.clipPathId;
         var _this$state$offset = this.state.offset, left = _this$state$offset.left, top = _this$state$offset.top, height = _this$state$offset.height, width = _this$state$offset.width;
-        return /* @__PURE__ */ React36.createElement("defs", null, /* @__PURE__ */ React36.createElement("clipPath", {
+        return /* @__PURE__ */ React34.createElement("defs", null, /* @__PURE__ */ React34.createElement("clipPath", {
           id: clipPathId
-        }, /* @__PURE__ */ React36.createElement("rect", {
+        }, /* @__PURE__ */ React34.createElement("rect", {
           x: left,
           y: top,
           height,
@@ -24499,7 +24418,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         var xAxisMap = this.state.xAxisMap;
         return xAxisMap ? Object.entries(xAxisMap).reduce(function(res, _ref13) {
           var _ref14 = _slicedToArray12(_ref13, 2), axisId = _ref14[0], axisProps = _ref14[1];
-          return _objectSpread36(_objectSpread36({}, res), {}, _defineProperty42({}, axisId, axisProps.scale));
+          return _objectSpread36(_objectSpread36({}, res), {}, _defineProperty41({}, axisId, axisProps.scale));
         }, {}) : null;
       }
     }, {
@@ -24508,7 +24427,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         var yAxisMap = this.state.yAxisMap;
         return yAxisMap ? Object.entries(yAxisMap).reduce(function(res, _ref15) {
           var _ref16 = _slicedToArray12(_ref15, 2), axisId = _ref16[0], axisProps = _ref16[1];
-          return _objectSpread36(_objectSpread36({}, res), {}, _defineProperty42({}, axisId, axisProps.scale));
+          return _objectSpread36(_objectSpread36({}, res), {}, _defineProperty41({}, axisId, axisProps.scale));
         }, {}) : null;
       }
     }, {
@@ -24578,15 +24497,15 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         if (!validateWidthHeight(this)) {
           return null;
         }
-        var _this$props6 = this.props, children = _this$props6.children, className = _this$props6.className, width = _this$props6.width, height = _this$props6.height, style = _this$props6.style, compact = _this$props6.compact, title = _this$props6.title, desc = _this$props6.desc, others = _objectWithoutProperties18(_this$props6, _excluded26);
+        var _this$props6 = this.props, children = _this$props6.children, className = _this$props6.className, width = _this$props6.width, height = _this$props6.height, style = _this$props6.style, compact2 = _this$props6.compact, title = _this$props6.title, desc = _this$props6.desc, others = _objectWithoutProperties18(_this$props6, _excluded27);
         var attrs = filterProps(others, false);
-        if (compact) {
-          return /* @__PURE__ */ React36.createElement(ChartLayoutContextProvider, {
+        if (compact2) {
+          return /* @__PURE__ */ React34.createElement(ChartLayoutContextProvider, {
             state: this.state,
             width: this.props.width,
             height: this.props.height,
             clipPathId: this.clipPathId
-          }, /* @__PURE__ */ React36.createElement(Surface, _extends28({}, attrs, {
+          }, /* @__PURE__ */ React34.createElement(Surface, _extends27({}, attrs, {
             width,
             height,
             title,
@@ -24605,12 +24524,12 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           };
         }
         var events = this.parseEventsOfWrapper();
-        return /* @__PURE__ */ React36.createElement(ChartLayoutContextProvider, {
+        return /* @__PURE__ */ React34.createElement(ChartLayoutContextProvider, {
           state: this.state,
           width: this.props.width,
           height: this.props.height,
           clipPathId: this.clipPathId
-        }, /* @__PURE__ */ React36.createElement("div", _extends28({
+        }, /* @__PURE__ */ React34.createElement("div", _extends27({
           className: clsx_default("recharts-wrapper", className),
           style: _objectSpread36({
             position: "relative",
@@ -24622,7 +24541,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           ref: function ref(node) {
             _this3.container = node;
           }
-        }), /* @__PURE__ */ React36.createElement(Surface, _extends28({}, attrs, {
+        }), /* @__PURE__ */ React34.createElement(Surface, _extends27({}, attrs, {
           width,
           height,
           title,
@@ -24631,9 +24550,9 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         }), this.renderClipPath(), renderByOrder(children, this.renderMap)), this.renderLegend(), this.renderTooltip()));
       }
     }]);
-  }(Component5);
-  _defineProperty42(CategoricalChartWrapper, "displayName", chartName);
-  _defineProperty42(CategoricalChartWrapper, "defaultProps", _objectSpread36({
+  }(Component4);
+  _defineProperty41(CategoricalChartWrapper, "displayName", chartName);
+  _defineProperty41(CategoricalChartWrapper, "defaultProps", _objectSpread36({
     layout: "horizontal",
     stackOffset: "none",
     barCategoryGap: "10%",
@@ -24647,7 +24566,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
     reverseStackOrder: false,
     syncMethod: "index"
   }, defaultProps5));
-  _defineProperty42(CategoricalChartWrapper, "getDerivedStateFromProps", function(nextProps, prevState) {
+  _defineProperty41(CategoricalChartWrapper, "getDerivedStateFromProps", function(nextProps, prevState) {
     var dataKey = nextProps.dataKey, data = nextProps.data, children = nextProps.children, width = nextProps.width, height = nextProps.height, layout = nextProps.layout, stackOffset = nextProps.stackOffset, margin = nextProps.margin;
     var dataStartIndex = prevState.dataStartIndex, dataEndIndex = prevState.dataEndIndex;
     if (prevState.updateId === void 0) {
@@ -24721,22 +24640,22 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
     }
     return null;
   });
-  _defineProperty42(CategoricalChartWrapper, "renderActiveDot", function(option, props, key) {
+  _defineProperty41(CategoricalChartWrapper, "renderActiveDot", function(option, props, key) {
     var dot;
     if (/* @__PURE__ */ isValidElement7(option)) {
       dot = /* @__PURE__ */ cloneElement7(option, props);
     } else if ((0, import_isFunction18.default)(option)) {
       dot = option(props);
     } else {
-      dot = /* @__PURE__ */ React36.createElement(Dot, props);
+      dot = /* @__PURE__ */ React34.createElement(Dot, props);
     }
-    return /* @__PURE__ */ React36.createElement(Layer, {
+    return /* @__PURE__ */ React34.createElement(Layer, {
       className: "recharts-active-dot",
       key
     }, dot);
   });
   var CategoricalChart = /* @__PURE__ */ forwardRef2(function CategoricalChart2(props, ref) {
-    return /* @__PURE__ */ React36.createElement(CategoricalChartWrapper, _extends28({}, props, {
+    return /* @__PURE__ */ React34.createElement(CategoricalChartWrapper, _extends27({}, props, {
       ref
     }));
   });
@@ -24744,195 +24663,606 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
   return CategoricalChart;
 };
 
-// node_modules/recharts/es6/chart/ScatterChart.js
-var ScatterChart = generateCategoricalChart({
-  chartName: "ScatterChart",
-  GraphicalChild: Scatter,
-  defaultTooltipEventType: "item",
-  validateTooltipEventTypes: ["item"],
+// node_modules/recharts/es6/chart/LineChart.js
+var LineChart = generateCategoricalChart({
+  chartName: "LineChart",
+  GraphicalChild: Line,
   axisComponents: [{
     axisType: "xAxis",
     AxisComp: XAxis
   }, {
     axisType: "yAxis",
     AxisComp: YAxis
-  }, {
-    axisType: "zAxis",
-    AxisComp: ZAxis
   }],
   formatAxisMap
 });
 
-// LLMLandingPagesQuadrant.tsx
+// node_modules/recharts/es6/chart/BarChart.js
+var BarChart = generateCategoricalChart({
+  chartName: "BarChart",
+  GraphicalChild: Bar,
+  defaultTooltipEventType: "axis",
+  validateTooltipEventTypes: ["axis", "item"],
+  axisComponents: [{
+    axisType: "xAxis",
+    AxisComp: XAxis
+  }, {
+    axisType: "yAxis",
+    AxisComp: YAxis
+  }],
+  formatAxisMap
+});
+
+// shared/ui.tsx
 import { jsx, jsxs } from "/api/widget-runtime/react-jsx-runtime.js";
-var { apiFetch } = window.NousViz.widgets;
-var BRAND_COLORS = {
-  ChatGPT: "#10A37F",
-  Gemini: "#4285F4",
-  "Perplexity AI": "#20808D",
-  Claude: "#DA7756",
-  "You.com": "#EF4444",
-  Phind: "#6366F1",
-  Copilot: "#00A2ED"
-};
-var FALLBACK_PALETTE = [
-  "#A855F7",
-  "#EAB308",
-  "#06B6D4",
-  "#F97316",
-  "#84CC16",
-  "#EC4899"
-];
-function colorFor(referrer, fallbackIndex) {
-  return BRAND_COLORS[referrer] ?? FALLBACK_PALETTE[fallbackIndex % FALLBACK_PALETTE.length];
+var { cn } = window.NousViz.widgets;
+function Card({ title, note, children }) {
+  return /* @__PURE__ */ jsxs("section", { className: "bg-card rounded-lg border border-border overflow-hidden", children: [
+    title ? /* @__PURE__ */ jsxs("header", { className: "p-4 border-b border-border", children: [
+      /* @__PURE__ */ jsx("h3", { className: "font-display text-sm text-foreground", children: title }),
+      note ? /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground mt-1", children: note }) : null
+    ] }) : null,
+    children
+  ] });
 }
-function QuadrantTooltip({ active, payload }) {
-  if (!active || !payload?.length) return null;
-  const r2 = payload[0].payload;
-  return /* @__PURE__ */ jsxs("div", { className: "rounded-md border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md", children: [
-    /* @__PURE__ */ jsx("div", { className: "font-medium truncate max-w-[280px]", children: r2.landing_page }),
-    /* @__PURE__ */ jsx("div", { className: "text-muted-foreground mb-1.5", children: r2.llm_referrer }),
-    /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-x-3 gap-y-0.5", children: [
-      /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "Sessions" }),
-      /* @__PURE__ */ jsx("span", { className: "text-right", children: r2.sessions }),
-      /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "Engaged" }),
-      /* @__PURE__ */ jsx("span", { className: "text-right", children: r2.engaged_sessions }),
-      /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "Key events" }),
-      /* @__PURE__ */ jsx("span", { className: "text-right", children: r2.key_events }),
-      /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "Duration" }),
-      /* @__PURE__ */ jsxs("span", { className: "text-right", children: [
-        r2.avg_session_duration,
-        "s"
-      ] }),
-      /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "Bounce" }),
-      /* @__PURE__ */ jsxs("span", { className: "text-right", children: [
-        r2.bounce_rate,
-        "%"
-      ] }),
-      /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "Engagement" }),
-      /* @__PURE__ */ jsxs("span", { className: "text-right", children: [
-        r2.engagement_rate,
-        "%"
+function Button({ primary, className, ...props }) {
+  return /* @__PURE__ */ jsx("button", { type: "button", ...props, className: cn(buttonStyle(primary), "disabled:opacity-50", className) });
+}
+function LinkButton({ href, primary, children }) {
+  return /* @__PURE__ */ jsx("a", { href, className: cn(buttonStyle(primary), "inline-block"), children });
+}
+function buttonStyle(primary) {
+  return cn(
+    "px-3 py-1.5 rounded-md text-xs whitespace-nowrap transition-colors",
+    primary ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-secondary text-foreground hover:bg-secondary/80"
+  );
+}
+function Empty({ title, children }) {
+  return /* @__PURE__ */ jsxs("div", { className: "bg-card rounded-lg border border-border p-8 text-center text-sm text-muted-foreground space-y-3", children: [
+    /* @__PURE__ */ jsx("p", { className: "text-foreground", children: title }),
+    children
+  ] });
+}
+function Segmented({ label, value, options, onChange }) {
+  return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": label, className: "flex items-center gap-1 rounded-md bg-secondary p-1", children: options.map(([option, text]) => /* @__PURE__ */ jsx(
+    "button",
+    {
+      type: "button",
+      "aria-pressed": option === value,
+      onClick: () => onChange(option),
+      className: cn(
+        "px-3 py-1 rounded-md text-xs whitespace-nowrap transition-colors",
+        option === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+      ),
+      children: text
+    },
+    option
+  )) });
+}
+
+// report/format.ts
+var decimals = (value, digits) => value.toLocaleString(void 0, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+function format2(value, as) {
+  if (value === void 0) return "\u2014";
+  if (as === "percent") return `${decimals(value, 1)}%`;
+  if (as === "ratio") return decimals(value, 2);
+  if (as === "duration") {
+    const seconds2 = Math.round(value);
+    return seconds2 < 60 ? `${seconds2}s` : `${Math.floor(seconds2 / 60)}m ${String(seconds2 % 60).padStart(2, "0")}s`;
+  }
+  return value.toLocaleString();
+}
+function compact(value) {
+  return value < 1e4 ? value.toLocaleString() : value.toLocaleString(void 0, { notation: "compact" });
+}
+function day(iso, withYear = false) {
+  return (/* @__PURE__ */ new Date(`${iso.slice(0, 10)}T00:00:00Z`)).toLocaleDateString(void 0, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+    ...withYear ? { year: "numeric" } : {}
+  });
+}
+function growth(now, before) {
+  if (before === null || before === void 0) return null;
+  if (before === 0) return now === 0 ? 0 : Infinity;
+  return 100 * (now - before) / before;
+}
+
+// report/charts.tsx
+import { Fragment, jsx as jsx2, jsxs as jsxs2 } from "/api/widget-runtime/react-jsx-runtime.js";
+var OTHER_AI = "Other AI";
+var ASSISTANTS = ["ChatGPT", "Perplexity AI", "Gemini", "Copilot", "Claude", "DeepSeek", "Grok", "Meta AI"];
+var LIGHT = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
+var DARK = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"];
+var variables = (colours) => colours.map((c2, i) => `--ga-${i + 1}:${c2};`).join("");
+function ChartColours() {
+  return /* @__PURE__ */ jsx2("style", { children: `.ga-report{${variables(LIGHT)}--ga-rest:#8a8a8a}.dark .ga-report{${variables(DARK)}--ga-rest:#8a8a8a}` });
+}
+var AXIS = { stroke: "hsl(var(--muted-foreground))", fontSize: 11, tickLine: false, axisLine: false };
+var GRID = /* @__PURE__ */ jsx2(CartesianGrid, { stroke: "hsl(var(--border))", vertical: false });
+function Frame({ title, series, children }) {
+  return /* @__PURE__ */ jsx2(Card, { title, children: /* @__PURE__ */ jsxs2("div", { className: "p-4", children: [
+    series.length > 1 ? /* @__PURE__ */ jsx2("ul", { className: "flex flex-wrap items-center gap-4 mb-3 text-xs text-muted-foreground", children: series.map((s2) => /* @__PURE__ */ jsxs2("li", { className: "flex items-center gap-1.5", children: [
+      /* @__PURE__ */ jsx2(Swatch, { colour: s2.colour }),
+      s2.label
+    ] }, s2.key)) }) : null,
+    /* @__PURE__ */ jsx2("div", { style: { height: 260 }, children: /* @__PURE__ */ jsx2(ResponsiveContainer, { width: "100%", height: "100%", children }) })
+  ] }) });
+}
+function Swatch({ colour }) {
+  return /* @__PURE__ */ jsx2("span", { "aria-hidden": true, className: "inline-block rounded-full", style: { width: 8, height: 8, background: colour } });
+}
+function Tip({ title, lines }) {
+  return /* @__PURE__ */ jsxs2("div", { className: "bg-card border border-border rounded-md px-3 py-2 shadow-lg text-xs", children: [
+    /* @__PURE__ */ jsx2("p", { className: "text-foreground mb-1 truncate", style: { maxWidth: 280 }, children: title }),
+    lines.map(([label, value], i) => /* @__PURE__ */ jsxs2("p", { className: "flex items-center justify-between gap-4 text-muted-foreground", children: [
+      /* @__PURE__ */ jsx2("span", { className: "flex items-center gap-1.5", children: label }),
+      /* @__PURE__ */ jsx2("span", { className: "font-mono-deck text-foreground", children: value })
+    ] }, i))
+  ] });
+}
+function dayTip(series) {
+  return ({ active, payload }) => {
+    if (!active || !payload?.length) return null;
+    const data = payload[0].payload;
+    const lines = series.filter((s2) => data[s2.key]).map((s2) => [/* @__PURE__ */ jsxs2(Fragment, { children: [
+      /* @__PURE__ */ jsx2(Swatch, { colour: s2.colour }),
+      s2.label
+    ] }), Number(data[s2.key]).toLocaleString()]);
+    return /* @__PURE__ */ jsx2(Tip, { title: day(data.date, true), lines: lines.length ? lines : [["No visits", ""]] });
+  };
+}
+function TrafficChart({ daily, traffic }) {
+  const series = [
+    { key: "other", label: "Other traffic", colour: "var(--ga-rest)" },
+    { key: "ai", label: "AI assistants", colour: "var(--ga-1)" },
+    { key: "organic", label: "Organic search", colour: "var(--ga-3)" }
+  ].filter((s2) => traffic === "all" ? s2.key !== "organic" : s2.key === traffic);
+  const title = traffic === "all" ? "Sessions per day: AI and other traffic" : `Sessions per day: ${series[0].label}`;
+  return /* @__PURE__ */ jsx2(Frame, { title, series, children: /* @__PURE__ */ jsxs2(LineChart, { data: daily, margin: { top: 8, right: 8, left: 0, bottom: 0 }, children: [
+    GRID,
+    /* @__PURE__ */ jsx2(XAxis, { dataKey: "date", tickFormatter: (d) => day(d), minTickGap: 40, ...AXIS }),
+    /* @__PURE__ */ jsx2(YAxis, { tickFormatter: compact, width: 48, allowDecimals: false, ...AXIS }),
+    /* @__PURE__ */ jsx2(Tooltip, { content: dayTip(series) }),
+    series.map((s2) => /* @__PURE__ */ jsx2(Line, { dataKey: s2.key, stroke: s2.colour, strokeWidth: 2, dot: false, isAnimationActive: false }, s2.key))
+  ] }) });
+}
+function AssistantsChart({ daily }) {
+  const days = daily.map(({ date: date2, ...counts }) => {
+    const row = { date: date2 };
+    for (const [name, sessions] of Object.entries(counts)) {
+      const key = ASSISTANTS.includes(name) ? name : OTHER_AI;
+      row[key] = Number(row[key] ?? 0) + Number(sessions);
+    }
+    return row;
+  });
+  const series = [
+    ...ASSISTANTS.map((name, i) => ({ key: name, label: name, colour: `var(--ga-${i + 1})` })),
+    { key: OTHER_AI, label: OTHER_AI, colour: "var(--ga-rest)" }
+  ].filter((s2) => days.some((d) => d[s2.key]));
+  return /* @__PURE__ */ jsx2(Frame, { title: "Sessions per day, by assistant", series, children: /* @__PURE__ */ jsxs2(BarChart, { data: days, margin: { top: 8, right: 8, left: 0, bottom: 0 }, barCategoryGap: "20%", children: [
+    GRID,
+    /* @__PURE__ */ jsx2(XAxis, { dataKey: "date", tickFormatter: (d) => day(d), minTickGap: 40, ...AXIS }),
+    /* @__PURE__ */ jsx2(YAxis, { tickFormatter: compact, width: 48, allowDecimals: false, ...AXIS }),
+    /* @__PURE__ */ jsx2(Tooltip, { content: dayTip(series), cursor: { fill: "hsl(var(--secondary))", opacity: 0.4 } }),
+    series.map((s2) => /* @__PURE__ */ jsx2(
+      Bar,
+      {
+        dataKey: s2.key,
+        stackId: "sessions",
+        fill: s2.colour,
+        maxBarSize: 24,
+        stroke: "hsl(var(--card))",
+        strokeWidth: 1,
+        isAnimationActive: false
+      },
+      s2.key
+    ))
+  ] }) });
+}
+
+// report/data.ts
+import { useEffect as useEffect4, useState as useState4 } from "/api/widget-runtime/react.js";
+
+// shared/api.ts
+async function request(path2, method = "GET") {
+  const response = await window.NousViz.widgets.apiFetch(path2, { method });
+  if (response.ok) return response.json();
+  const detail = await response.json().then((body) => body.detail, () => null);
+  if (response.status === 403) throw new Error("Only an admin can do this.");
+  throw new Error(typeof detail === "string" ? detail : detail?.message ?? `Request failed (HTTP ${response.status}).`);
+}
+
+// report/data.ts
+function useReport(pluginId, view, days, traffic) {
+  const [state, setState] = useState4({ report: null, error: null, loading: true });
+  useEffect4(() => {
+    let current = true;
+    setState((s2) => ({ ...s2, loading: true }));
+    request(`/api/plugins/${pluginId}/report/${view}?days=${days}&traffic=${traffic}`).then(
+      (report) => current && setState({ report, error: null, loading: false }),
+      (error) => current && setState({ report: null, error: error.message, loading: false })
+    );
+    return () => {
+      current = false;
+    };
+  }, [pluginId, view, days, traffic]);
+  return state;
+}
+
+// report/figures.tsx
+import { jsx as jsx3, jsxs as jsxs3 } from "/api/widget-runtime/react-jsx-runtime.js";
+var { cn: cn2 } = window.NousViz.widgets;
+function Change({ value, unit: unit2 = "%" }) {
+  if (value === null) return /* @__PURE__ */ jsx3("span", { className: "text-muted-foreground", children: "\u2014" });
+  if (value === Infinity) return /* @__PURE__ */ jsx3("span", { className: "text-muted-foreground", children: "new" });
+  const size = Math.abs(value).toLocaleString(void 0, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  if (Math.abs(value) < 0.05) return /* @__PURE__ */ jsxs3("span", { className: "text-muted-foreground", children: [
+    size,
+    unit2
+  ] });
+  return /* @__PURE__ */ jsxs3("span", { className: cn2("whitespace-nowrap", value > 0 ? "text-success-foreground" : "text-danger-foreground"), children: [
+    /* @__PURE__ */ jsx3("span", { "aria-hidden": true, children: value > 0 ? "\u25B2" : "\u25BC" }),
+    /* @__PURE__ */ jsx3("span", { className: "sr-only", children: value > 0 ? "up" : "down" }),
+    " ",
+    size,
+    unit2
+  ] });
+}
+var FIGURES = {
+  sessions: { key: "sessions", label: "Sessions", as: "count" },
+  engagement: { key: "engagement_rate", label: "Engagement rate", as: "percent" },
+  keyEvents: { key: "key_events", label: "Key events", as: "count" },
+  conversion: { key: "conversion_rate", label: "Key events per 100 sessions", as: "ratio" },
+  duration: { key: "avg_duration", label: "Avg. session", as: "duration" },
+  engagedTime: { key: "avg_duration", label: "Engaged time", as: "duration" },
+  aiShare: { key: "ai_share", label: "AI share of all sessions", as: "percent" },
+  scroll: { key: "scroll_rate", label: "Scrolled to the end", as: "percent" },
+  returning: { key: "returning_share", label: "Returning visitors", as: "percent" }
+};
+function FigureRow({ totals, show }) {
+  return /* @__PURE__ */ jsx3("div", { className: "grid gap-4", style: { gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }, children: show.map((name) => {
+    const { key, label, as } = FIGURES[name];
+    const now = totals[key] ?? 0;
+    const before = totals.previous?.[key];
+    const points = as === "percent";
+    const change = points ? before === void 0 ? null : now - before : growth(now, before);
+    return /* @__PURE__ */ jsxs3("div", { className: "bg-card rounded-lg border border-border p-4", children: [
+      /* @__PURE__ */ jsx3("p", { className: "text-xs text-muted-foreground", children: label }),
+      /* @__PURE__ */ jsxs3("div", { className: "flex items-center justify-between gap-2 mt-1", children: [
+        /* @__PURE__ */ jsx3("p", { className: "text-xl font-display text-foreground", children: format2(now, as) }),
+        totals.previous ? /* @__PURE__ */ jsx3("span", { className: "text-xs font-mono-deck", children: /* @__PURE__ */ jsx3(Change, { value: change, unit: points ? " pts" : "%" }) }) : null
       ] })
+    ] }, name);
+  }) });
+}
+
+// report/insights.tsx
+import { jsx as jsx4, jsxs as jsxs4 } from "/api/widget-runtime/react-jsx-runtime.js";
+var { cn: cn3 } = window.NousViz.widgets;
+var count = (value) => format2(value, "count");
+function WhatChanged({ changes }) {
+  return /* @__PURE__ */ jsxs4("div", { className: "grid gap-4 lg:grid-cols-2", children: [
+    /* @__PURE__ */ jsx4(Changes, { title: "What changed: landing pages", rows: changes.pages }),
+    /* @__PURE__ */ jsx4(Changes, { title: "What changed: sources", rows: changes.sources })
+  ] });
+}
+function Changes({ title, rows }) {
+  return /* @__PURE__ */ jsx4(Card, { title, note: "Biggest rises and drops in sessions, compared with the period before.", children: /* @__PURE__ */ jsx4(List, { empty: "Nothing changed.", children: rows.map((row) => {
+    const change = row.sessions - row.previous_sessions;
+    return /* @__PURE__ */ jsx4(Item, { name: row.name, detail: `${count(row.previous_sessions)} \u2192 ${count(row.sessions)} sessions`, children: /* @__PURE__ */ jsxs4("span", { className: change > 0 ? "text-success-foreground" : "text-danger-foreground", children: [
+      change > 0 ? "+" : "\u2212",
+      count(Math.abs(change))
+    ] }) }, row.name);
+  }) }) });
+}
+function PagesToWorkOn({ advice, average }) {
+  const engagement = format2(average.engagement_rate, "percent");
+  const events = format2(average.conversion_rate, "ratio");
+  const noEvents = "No key events in this period. Mark what matters to you, such as a sign-up, as a key event in Google Analytics.";
+  return /* @__PURE__ */ jsx4(
+    Card,
+    {
+      title: "Pages to work on",
+      note: `Pages compared with your average: ${engagement} of sessions engaged and ${events} key events per 100 sessions. A session is engaged when it lasts over 10 seconds, opens a second page or has a key event.`,
+      children: /* @__PURE__ */ jsxs4("div", { className: "grid gap-4 lg:grid-cols-3 pb-2", children: [
+        /* @__PURE__ */ jsx4(
+          Todo,
+          {
+            title: "People leave quickly",
+            hint: "Check that the page gives what people came for, right at the top.",
+            pages: advice.leaving,
+            rate: (p) => `${format2(p.engagement_rate, "percent")} engaged`,
+            gain: (p) => `${count(p.gain ?? 0)} more engaged at your average.`,
+            empty: "No page is clearly below your average."
+          }
+        ),
+        /* @__PURE__ */ jsx4(
+          Todo,
+          {
+            title: "People stay but don't act",
+            hint: "Make the next step easier to see: a button, an offer, a form.",
+            pages: advice.not_acting,
+            rate: (p) => `${format2(p.conversion_rate, "ratio")} events / 100`,
+            gain: (p) => `${count(p.gain ?? 0)} more key events at your average.`,
+            empty: average.key_events ? "No page is clearly below your average." : noEvents
+          }
+        ),
+        /* @__PURE__ */ jsx4(
+          Todo,
+          {
+            title: "Worth more visitors",
+            hint: "These work well but few people see them. Link to them from busier pages.",
+            pages: advice.promote,
+            rate: (p) => `${format2(p.conversion_rate, "ratio")} events / 100`,
+            gain: (p) => `${format2(p.engagement_rate, "percent")} engaged.`,
+            empty: average.key_events ? "No hidden page stands out." : noEvents
+          }
+        )
+      ] })
+    }
+  );
+}
+function Todo({ title, hint, pages, rate, gain, empty }) {
+  return /* @__PURE__ */ jsxs4("div", { className: "min-w-0", children: [
+    /* @__PURE__ */ jsxs4("div", { className: "px-4 pt-4 pb-2", children: [
+      /* @__PURE__ */ jsx4("h4", { className: "text-sm text-foreground", children: title }),
+      /* @__PURE__ */ jsx4("p", { className: "text-xs text-muted-foreground mt-1", children: hint })
+    ] }),
+    /* @__PURE__ */ jsx4(List, { empty, children: pages.map((page) => /* @__PURE__ */ jsx4(Item, { name: page.name, detail: `${count(page.sessions)} sessions. ${gain(page)}`, children: rate(page) }, page.name)) })
+  ] });
+}
+function AiComparison({ ai, others }) {
+  const heading = "px-4 py-2.5 text-xs font-semibold text-muted-foreground text-right";
+  const cell = "px-4 py-2.5 text-right font-mono-deck text-foreground whitespace-nowrap";
+  const rows = [
+    { label: "Engagement rate", key: "engagement_rate", as: "percent" },
+    { label: "Key events per 100 sessions", key: "conversion_rate", as: "ratio" },
+    { label: "Avg. session", key: "avg_duration", as: "duration" }
+  ];
+  return /* @__PURE__ */ jsx4(Card, { title: "AI visitors compared with everyone else", children: /* @__PURE__ */ jsx4("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs4("table", { className: "w-full text-sm", children: [
+    /* @__PURE__ */ jsx4("thead", { children: /* @__PURE__ */ jsxs4("tr", { className: "border-b border-border", children: [
+      /* @__PURE__ */ jsx4("th", { scope: "col", className: cn3(heading, "text-left"), children: "Per visit" }),
+      /* @__PURE__ */ jsx4("th", { scope: "col", className: heading, children: "AI assistants" }),
+      /* @__PURE__ */ jsx4("th", { scope: "col", className: heading, children: "Other traffic" }),
+      /* @__PURE__ */ jsx4("th", { scope: "col", className: heading, children: "Difference" })
+    ] }) }),
+    /* @__PURE__ */ jsx4("tbody", { className: "divide-y divide-border", children: rows.map(({ label, key, as }) => /* @__PURE__ */ jsxs4("tr", { children: [
+      /* @__PURE__ */ jsx4("th", { scope: "row", className: "px-4 py-2.5 text-left font-normal text-foreground", children: label }),
+      /* @__PURE__ */ jsx4("td", { className: cell, children: format2(ai[key], as) }),
+      /* @__PURE__ */ jsx4("td", { className: cell, children: format2(others[key], as) }),
+      /* @__PURE__ */ jsx4("td", { className: cell, children: as === "percent" ? /* @__PURE__ */ jsx4(Change, { value: ai[key] - others[key], unit: " pts" }) : /* @__PURE__ */ jsx4(Change, { value: growth(ai[key], others[key]) }) })
+    ] }, key)) })
+  ] }) }) });
+}
+function List({ empty, children }) {
+  if (!children.length) return /* @__PURE__ */ jsx4("p", { className: "px-4 py-2.5 text-sm text-muted-foreground", children: empty });
+  return /* @__PURE__ */ jsx4("ul", { className: "divide-y divide-border", children });
+}
+function Item({ name, detail, children }) {
+  return /* @__PURE__ */ jsxs4("li", { className: "px-4 py-2.5", children: [
+    /* @__PURE__ */ jsxs4("p", { className: "flex items-center justify-between gap-4 text-sm text-foreground", children: [
+      /* @__PURE__ */ jsx4("span", { className: "truncate min-w-0", title: name, children: name || "(not set)" }),
+      /* @__PURE__ */ jsx4("span", { className: "font-mono-deck whitespace-nowrap", children })
+    ] }),
+    /* @__PURE__ */ jsx4("p", { className: "text-xs text-muted-foreground mt-1", children: detail })
+  ] });
+}
+
+// report/table.tsx
+import { useState as useState5 } from "/api/widget-runtime/react.js";
+import { Fragment as Fragment2, jsx as jsx5, jsxs as jsxs5 } from "/api/widget-runtime/react-jsx-runtime.js";
+var { cn: cn4 } = window.NousViz.widgets;
+var COLUMNS = {
+  sessions: { label: "Sessions", value: (r2) => r2.sessions, as: "count" },
+  change: { label: "Change", value: (r2) => growth(r2.sessions, r2.previous_sessions), as: "change" },
+  engagement: { label: "Engagement", value: (r2) => r2.engagement_rate, as: "percent" },
+  bounce: { label: "Bounce", value: (r2) => r2.bounce_rate, as: "percent" },
+  keyEvents: { label: "Key events", value: (r2) => r2.key_events, as: "count" },
+  conversion: { label: "Events / 100", value: (r2) => r2.conversion_rate, as: "ratio" },
+  duration: { label: "Avg. session", value: (r2) => r2.avg_duration, as: "duration" },
+  engagedTime: { label: "Engaged time", value: (r2) => r2.avg_duration, as: "duration" },
+  aiShare: { label: "AI share", value: (r2) => r2.ai_share ?? null, as: "bar" },
+  scroll: { label: "Scrolled to end", value: (r2) => r2.scroll_rate ?? null, as: "percent" },
+  returning: { label: "Returning", value: (r2) => r2.returning_share ?? null, as: "percent" }
+};
+var FIRST_ROWS = 10;
+function ReportTable({ title, note, rows, name, source, show }) {
+  const [sort, setSort] = useState5({ by: "sessions", down: true });
+  const [all, setAll] = useState5(false);
+  const { value } = COLUMNS[sort.by];
+  const sorted = [...rows].sort((a2, b) => {
+    const [x2, y2] = [value(a2) ?? -Infinity, value(b) ?? -Infinity];
+    return x2 === y2 ? 0 : (x2 < y2 ? 1 : -1) * (sort.down ? 1 : -1);
+  });
+  const heading = "px-4 py-2.5 text-xs font-semibold text-muted-foreground";
+  return /* @__PURE__ */ jsxs5(Card, { title, note, children: [
+    /* @__PURE__ */ jsx5("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs5("table", { className: "w-full text-sm", children: [
+      /* @__PURE__ */ jsx5("thead", { children: /* @__PURE__ */ jsxs5("tr", { className: "border-b border-border", children: [
+        /* @__PURE__ */ jsx5("th", { scope: "col", className: cn4(heading, "text-left"), children: /* @__PURE__ */ jsx5("div", { style: { minWidth: 110 }, children: name }) }),
+        source ? /* @__PURE__ */ jsx5("th", { scope: "col", className: cn4(heading, "text-left"), children: source }) : null,
+        show.map((column) => /* @__PURE__ */ jsx5(
+          "th",
+          {
+            scope: "col",
+            "aria-sort": sort.by !== column ? "none" : sort.down ? "descending" : "ascending",
+            className: cn4(heading, "text-right whitespace-nowrap"),
+            children: /* @__PURE__ */ jsxs5(
+              "button",
+              {
+                type: "button",
+                className: cn4("hover:text-foreground", sort.by === column && "text-foreground"),
+                onClick: () => setSort({ by: column, down: sort.by === column ? !sort.down : true }),
+                children: [
+                  COLUMNS[column].label,
+                  sort.by === column ? sort.down ? " \u2193" : " \u2191" : ""
+                ]
+              }
+            )
+          },
+          column
+        ))
+      ] }) }),
+      /* @__PURE__ */ jsx5("tbody", { className: "divide-y divide-border", children: (all ? sorted : sorted.slice(0, FIRST_ROWS)).map((row) => /* @__PURE__ */ jsxs5("tr", { className: "hover:bg-secondary/30 transition-colors", children: [
+        /* @__PURE__ */ jsx5("td", { className: "px-4 py-2.5 text-foreground truncate", style: { width: "45%", maxWidth: 0 }, title: row.name, children: row.name || "(not set)" }),
+        source ? /* @__PURE__ */ jsx5("td", { className: "px-4 py-2.5 text-foreground whitespace-nowrap", children: row.source }) : null,
+        show.map((column) => /* @__PURE__ */ jsx5("td", { className: "px-4 py-2.5 text-right font-mono-deck text-foreground whitespace-nowrap", children: /* @__PURE__ */ jsx5(Cell3, { column: COLUMNS[column], row }) }, column))
+      ] }, `${row.name}|${row.source ?? ""}`)) })
+    ] }) }),
+    rows.length === 0 ? /* @__PURE__ */ jsx5("p", { className: "p-8 text-center text-sm text-muted-foreground", children: "No visits in this period." }) : null,
+    rows.length > FIRST_ROWS ? /* @__PURE__ */ jsx5("div", { className: "p-3 border-t border-border text-center", children: /* @__PURE__ */ jsx5(Button, { onClick: () => setAll(!all), children: all ? "Show fewer" : `Show all ${rows.length}` }) }) : null
+  ] });
+}
+function Cell3({ column, row }) {
+  const value = column.value(row);
+  if (column.as === "change") return /* @__PURE__ */ jsx5(Change, { value });
+  if (value === null) return /* @__PURE__ */ jsx5(Fragment2, { children: "\u2014" });
+  if (column.as !== "bar") return /* @__PURE__ */ jsx5(Fragment2, { children: format2(value, column.as) });
+  return /* @__PURE__ */ jsxs5("span", { className: "inline-flex items-center gap-2", children: [
+    /* @__PURE__ */ jsx5("span", { "aria-hidden": true, className: "rounded-full overflow-hidden bg-secondary", style: { width: 72, height: 6 }, children: /* @__PURE__ */ jsx5("span", { className: "block h-full", style: { width: `${Math.min(value, 100)}%`, background: "var(--ga-1)" } }) }),
+    /* @__PURE__ */ jsx5("span", { style: { minWidth: 48 }, children: format2(value, "percent") })
+  ] });
+}
+
+// report/views.tsx
+import { Fragment as Fragment3, jsx as jsx6, jsxs as jsxs6 } from "/api/widget-runtime/react-jsx-runtime.js";
+var sourceName = (traffic) => traffic === "ai" ? "Assistant" : "Source";
+function OverviewView({ report, traffic }) {
+  const columns = ["sessions", "change", "engagement"];
+  return /* @__PURE__ */ jsxs6(Fragment3, { children: [
+    /* @__PURE__ */ jsx6(FigureRow, { totals: report.totals, show: ["sessions", "engagement", "keyEvents", "aiShare"] }),
+    /* @__PURE__ */ jsx6(TrafficChart, { daily: report.daily, traffic }),
+    report.changes ? /* @__PURE__ */ jsx6(WhatChanged, { changes: report.changes }) : null,
+    /* @__PURE__ */ jsxs6("div", { className: "grid gap-4 lg:grid-cols-2", children: [
+      /* @__PURE__ */ jsx6(ReportTable, { title: "Top sources", rows: report.sources, name: "Source", source: "Medium", show: columns }),
+      /* @__PURE__ */ jsx6(ReportTable, { title: "Top landing pages", rows: report.pages, name: "Landing page", show: columns })
     ] })
   ] });
 }
-function LLMLandingPagesQuadrant({ pluginId }) {
-  const [status, setStatus] = useState4({ kind: "loading" });
-  const load = useCallback2(async () => {
-    setStatus({ kind: "loading" });
-    try {
-      const r2 = await apiFetch(
-        `/api/plugins/${pluginId}/llm-landing-pages-quality`
-      );
-      if (!r2.ok) throw new Error(`HTTP ${r2.status}`);
-      const data = await r2.json();
-      setStatus({ kind: "ok", rows: data.rows ?? [] });
-    } catch (e) {
-      setStatus({
-        kind: "error",
-        message: e.message
-      });
-    }
-  }, [pluginId]);
-  useEffect4(() => {
-    void load();
-  }, [load]);
-  const groups = useMemo3(() => {
-    if (status.kind !== "ok") return [];
-    const byReferrer = /* @__PURE__ */ new Map();
-    for (const row of status.rows) {
-      const key = row.llm_referrer || "(unknown)";
-      const bucket = byReferrer.get(key) ?? [];
-      bucket.push(row);
-      byReferrer.set(key, bucket);
-    }
-    return Array.from(byReferrer.entries()).sort(([a2], [b]) => a2.localeCompare(b)).map(([name, rows], i) => ({
-      name,
-      rows,
-      color: colorFor(name, i)
-    }));
-  }, [status]);
-  const totalRows = status.kind === "ok" ? status.rows.length : 0;
-  return /* @__PURE__ */ jsxs("div", { className: "flex h-full flex-col p-4", children: [
-    /* @__PURE__ */ jsxs("header", { className: "mb-2 flex items-baseline justify-between", children: [
-      /* @__PURE__ */ jsxs("div", { children: [
-        /* @__PURE__ */ jsx("h3", { className: "text-sm font-semibold", children: "Landing page quality quadrant (last 30 days)" }),
-        /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: "Each bubble = one (landing page \xD7 LLM referrer). Bottom-left corner is the sweet spot: low bounce + long sessions. Bubble size = sessions." })
-      ] }),
-      status.kind === "ok" && totalRows > 0 ? /* @__PURE__ */ jsxs("span", { className: "text-xs text-muted-foreground", children: [
-        totalRows,
-        " row",
-        totalRows === 1 ? "" : "s"
-      ] }) : null
-    ] }),
-    status.kind === "loading" ? /* @__PURE__ */ jsx("div", { className: "flex h-[360px] items-center justify-center text-sm text-muted-foreground", children: "Loading\u2026" }) : status.kind === "error" ? /* @__PURE__ */ jsxs("div", { className: "flex h-[360px] items-center justify-center text-sm text-red-600 dark:text-red-400", children: [
-      "Could not load quadrant: ",
-      status.message
-    ] }) : totalRows === 0 ? /* @__PURE__ */ jsx("div", { className: "flex h-[360px] items-center justify-center text-sm text-muted-foreground", children: "No LLM landing-page traffic in the last 30 days. Run a sync and come back." }) : /* @__PURE__ */ jsx("div", { className: "h-[400px] w-full", children: /* @__PURE__ */ jsx(ResponsiveContainer, { width: "100%", height: "100%", children: /* @__PURE__ */ jsxs(ScatterChart, { margin: { top: 10, right: 20, bottom: 36, left: 20 }, children: [
-      /* @__PURE__ */ jsx(CartesianGrid, { strokeDasharray: "3 3", stroke: "rgba(127,127,127,0.2)" }),
-      /* @__PURE__ */ jsx(
-        XAxis,
-        {
-          type: "number",
-          dataKey: "bounce_rate",
-          name: "Bounce rate",
-          unit: "%",
-          domain: [0, 100],
-          tick: { fontSize: 11 },
-          label: {
-            value: "Bounce rate (lower is better \u2192)",
-            position: "bottom",
-            offset: 12,
-            style: { fontSize: 11, fill: "currentColor" }
-          }
-        }
-      ),
-      /* @__PURE__ */ jsx(
-        YAxis,
-        {
-          type: "number",
-          dataKey: "avg_session_duration",
-          name: "Avg session duration",
-          unit: "s",
-          tick: { fontSize: 11 },
-          label: {
-            value: "Avg session duration (sec)",
-            angle: -90,
-            position: "insideLeft",
-            offset: 0,
-            style: { fontSize: 11, fill: "currentColor", textAnchor: "middle" }
-          }
-        }
-      ),
-      /* @__PURE__ */ jsx(
-        ZAxis,
-        {
-          type: "number",
-          dataKey: "sessions",
-          range: [40, 600],
-          name: "Sessions"
-        }
-      ),
-      /* @__PURE__ */ jsx(Tooltip, { content: /* @__PURE__ */ jsx(QuadrantTooltip, {}), cursor: { strokeDasharray: "3 3" } }),
-      /* @__PURE__ */ jsx(Legend, { wrapperStyle: { fontSize: 12, paddingTop: 8 } }),
-      groups.map((group) => /* @__PURE__ */ jsx(
-        Scatter,
-        {
-          name: group.name,
-          data: group.rows,
-          fill: group.color,
-          fillOpacity: 0.75,
-          stroke: group.color,
-          strokeWidth: 1
-        },
-        group.name
-      ))
-    ] }) }) })
+function AiView({ report }) {
+  return /* @__PURE__ */ jsxs6(Fragment3, { children: [
+    /* @__PURE__ */ jsx6(FigureRow, { totals: report.totals, show: ["sessions", "aiShare", "engagement", "keyEvents", "duration"] }),
+    /* @__PURE__ */ jsx6(AssistantsChart, { daily: report.daily }),
+    /* @__PURE__ */ jsx6(AiComparison, { ai: report.totals, others: report.others }),
+    /* @__PURE__ */ jsx6(
+      ReportTable,
+      {
+        title: "Assistants",
+        rows: report.sources,
+        name: "Assistant",
+        show: ["sessions", "change", "engagement", "keyEvents", "conversion", "duration"]
+      }
+    ),
+    /* @__PURE__ */ jsx6(
+      ReportTable,
+      {
+        title: "Pages they send people to",
+        rows: report.pages,
+        name: "Landing page",
+        source: "Assistant",
+        show: ["sessions", "change", "engagement", "keyEvents", "duration"]
+      }
+    )
   ] });
 }
+function PagesView({ report, traffic }) {
+  const organic = traffic === "organic";
+  return /* @__PURE__ */ jsxs6(Fragment3, { children: [
+    /* @__PURE__ */ jsx6(FigureRow, { totals: report.totals, show: organic ? ["sessions", "engagement", "keyEvents", "engagedTime", "scroll", "returning"] : ["sessions", "engagement", "keyEvents", "conversion", "duration"] }),
+    organic ? /* @__PURE__ */ jsx6(TrafficChart, { daily: report.daily, traffic }) : null,
+    /* @__PURE__ */ jsx6(PagesToWorkOn, { advice: report.advice, average: report.totals }),
+    /* @__PURE__ */ jsx6(ReportTable, { title: "Landing pages", rows: report.pages, name: "Landing page", show: [
+      "sessions",
+      "change",
+      "engagement",
+      ...organic ? ["keyEvents", "conversion", "engagedTime", "scroll", "returning"] : ["bounce", "keyEvents", "conversion", "duration"],
+      ...traffic === "all" ? ["aiShare"] : []
+    ] }),
+    organic ? null : /* @__PURE__ */ jsx6(
+      ReportTable,
+      {
+        title: "Landing pages by source",
+        rows: report.pages_by_source,
+        name: "Landing page",
+        source: sourceName(traffic),
+        show: ["sessions", "change", "engagement", "keyEvents", "conversion", "duration"]
+      }
+    )
+  ] });
+}
+function AudienceView({ report, traffic }) {
+  const columns = [
+    "sessions",
+    "change",
+    "engagement",
+    "keyEvents",
+    "conversion",
+    "duration",
+    ...traffic === "all" ? ["aiShare"] : []
+  ];
+  return /* @__PURE__ */ jsxs6(Fragment3, { children: [
+    /* @__PURE__ */ jsx6(ReportTable, { title: "Countries", rows: report.countries, name: "Country", show: columns }),
+    /* @__PURE__ */ jsx6(ReportTable, { title: "Devices", rows: report.devices, name: "Device", show: columns }),
+    /* @__PURE__ */ jsx6(
+      ReportTable,
+      {
+        title: "Countries by source",
+        rows: report.countries_by_source,
+        name: "Country",
+        source: sourceName(traffic),
+        show: ["sessions", "change", "engagement", "keyEvents", "conversion", "duration"]
+      }
+    )
+  ] });
+}
+
+// GoogleAnalyticsReport.tsx
+import { jsx as jsx7, jsxs as jsxs7 } from "/api/widget-runtime/react-jsx-runtime.js";
+var { cn: cn5 } = window.NousViz.widgets;
+var PERIODS = [["7", "7 days"], ["28", "28 days"], ["90", "90 days"]];
+var TRAFFIC = [["all", "All"], ["ai", "AI"], ["other", "Non-AI"]];
+var WITH_ORGANIC = [...TRAFFIC, ["organic", "Organic search"]];
+var VIEWS = {
+  overview: { layout: OverviewView, filters: TRAFFIC },
+  ai: { layout: AiView, filters: [] },
+  pages: { layout: PagesView, filters: WITH_ORGANIC },
+  audience: { layout: AudienceView, filters: TRAFFIC }
+};
+var chosen = { days: "28", traffic: "all" };
+function GoogleAnalyticsReport({ pluginId, config }) {
+  const view = config.view;
+  const { layout: Layout, filters } = VIEWS[view];
+  const [days, setDays] = useState6(chosen.days);
+  const [wanted, setTraffic] = useState6(chosen.traffic);
+  const traffic = filters.some(([value]) => value === wanted) ? wanted : "all";
+  const { report, error, loading } = useReport(pluginId, view, days, traffic);
+  return /* @__PURE__ */ jsxs7("div", { className: "ga-report space-y-4", children: [
+    /* @__PURE__ */ jsx7(ChartColours, {}),
+    /* @__PURE__ */ jsxs7("div", { className: "flex flex-wrap items-center gap-3", children: [
+      /* @__PURE__ */ jsx7(Segmented, { label: "Period", value: days, options: PERIODS, onChange: (value) => setDays(chosen.days = value) }),
+      filters.length ? /* @__PURE__ */ jsx7(Segmented, { label: "Traffic", value: traffic, options: filters, onChange: (value) => setTraffic(chosen.traffic = value) }) : null,
+      report?.property && report.period ? /* @__PURE__ */ jsx7(Caption, { property: report.property, period: report.period, days }) : null
+    ] }),
+    error ? /* @__PURE__ */ jsx7(Empty, { title: error }) : !report ? /* @__PURE__ */ jsx7(Loading, {}) : report.period ? /* @__PURE__ */ jsx7("div", { className: cn5("space-y-4 transition-opacity", loading && "opacity-60"), children: /* @__PURE__ */ jsx7(Layout, { report, traffic }) }) : /* @__PURE__ */ jsx7(Empty, { title: report.property ? `No data for ${report.property.property_name} yet.` : "Google Analytics is not set up yet.", children: /* @__PURE__ */ jsx7(LinkButton, { primary: true, href: `/plugin/${pluginId}/setup`, children: report.property ? "Run a sync" : "Open Setup" }) })
+  ] });
+}
+function Caption({ property, period, days }) {
+  return /* @__PURE__ */ jsxs7("p", { className: "ml-auto text-xs text-muted-foreground text-right", children: [
+    /* @__PURE__ */ jsx7("span", { className: "text-foreground", children: property.property_name }),
+    " \xB7 ",
+    day(period.start),
+    " \u2013 ",
+    day(period.end, true),
+    /* @__PURE__ */ jsx7("br", {}),
+    period.compared ? `compared with the ${days} days before` : "no earlier data to compare with"
+  ] });
+}
+function Loading() {
+  return /* @__PURE__ */ jsx7("div", { role: "status", "aria-label": "Loading", className: "bg-card rounded-lg border border-border animate-pulse", style: { height: 320 } });
+}
 export {
-  LLMLandingPagesQuadrant as default
+  GoogleAnalyticsReport as default
 };
 /*! Bundled license information:
 

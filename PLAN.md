@@ -347,14 +347,104 @@ So `step_up` stays for now. Once every install runs a core with PR #97, it can b
 
 ---
 
-### v0.2.3 — Data correctness (next, not started)
+#### Also in v0.2.2 — Automatic redirect URL with a Copy button
 
-**Ticket.** Found in the same audit; kept out of v0.2.2 so the security release stays small.
-- Bounce rate is shown 100× too low: GA4 returns a fraction (0.43 = 43%), the LLM and Non-LLM dashboards and the quadrant label it as a percent. (First noted under v0.1.7.)
-- Dashboards don't filter by the selected property, so switching property mixes two properties' data. The sync checkpoint is shared too, so a newly selected property gets about 7 days of history, not 90.
-- `select_property` clears the current selection before it checks that the new property exists: an unknown id answers 404 but leaves nothing selected, and the next sync fails.
-- `run_report` never pages: rows past 100,000 are dropped without a warning.
-- Cleanup: one shared account-summaries upsert (today duplicated in `api/routes.py` and `api/oauth.py`), remove unused code (`make_state_token`, `_record_action_run`), a real probe in `on_credentials_saved`, a real README.
+**Ticket.** The Redirect URI setting is pre-filled with `https://nousviz.online/...`. On any other host the operator has to know to change it, work out their own callback URL, and enter the same text here and in Google Cloud. A mismatch fails at Google with `redirect_uri_mismatch`.
+
+**Plan.**
+1. `api/routes.py`: `/auth/start` builds the URL from the request's `Origin` header (browsers send it on every POST) plus core's fixed callback path. A Custom redirect URL from Settings wins. With neither, a message asks for the custom one.
+2. Google must get the same URL again when the code is exchanged, and core only gives the callback handler `code` and `user_id`. So `/auth/start` stores the URL per user in `plugin_settings` and `api/oauth.py` reads it back.
+3. `plugin.yaml`: replace `redirect_uri` with an optional `custom_redirect_url`, no default. A new name, because core's settings form can't clear a saved value: the old nousviz.online default would otherwise stay as an override. A saved `redirect_uri` is ignored.
+4. Property tab: show the URL with a Copy button, and warn when Google won't accept it (not https and not localhost).
+
+**Test plan.**
+- `pytest tests` passes
+- Property tab shows this host's URL; Copy puts it on the clipboard
+- With that URL in Google Cloud, Connect works without touching the setting
+- With a Custom redirect URL saved, the Property tab and Connect both use it
+
+**CHANGELOG stub.** See `CHANGELOG.md` `[0.2.2]`.
+
+---
+
+#### Also in v0.2.2 — Redesign: five tabs, one set of filters, correct numbers
+
+**Goal.** One clear place for each question, each number right for the selected property, and code split by responsibility. Approved 2026-12-29.
+
+**Ticket.** Checked by rendering every tab with 90 days of sample data:
+- LLM and Non-LLM Traffic are the same tab with one filter flipped. A 40-row table next to a small chart leaves a screen of blank space and cuts columns off. Settings is listed twice in the sidebar. Setup is split between Property and Settings.
+- Fixed 30/90-day periods, no comparison with the period before.
+- **Bounce rate is 100× too low.** GA4 returns a fraction (0.43 = 43%), shown as a percent.
+- **Dashboards ignore the selected property**, so switching mixes two properties. The sync checkpoint is shared too, so a new property gets 7 days of history, not 90.
+- **Sessions are counted more than once.** The report asks for `pageReferrer`, which is the previous page of each page view (often the site itself), so one session lands in several rows.
+- **User totals are too high**: the same person is counted in every row.
+- `select_property` clears the selection before it knows the new property exists.
+- `run_report` drops rows past 100,000; rows Google later removes stay; a failed SEO report still moves the checkpoint on; one retry on 429, none on 5xx.
+- AI sources match on part of a name: `thankyou.com` counts as You.com.
+- Saving is one `INSERT` per row: 6.6 s per 20,000 rows, against 0.4 s in bulk.
+- Duplicate or unused code: two copies of the property upsert, `make_state_token`, `_record_action_run`, `ga_oauth_state`, `ga_landing_pages_daily`, a second Run sync button and route next to core's own.
+
+**Approaches.** (A) Only core's YAML tiles: no trust step and shared links work, but core has no period filter for them. (B) One report component of our own: period, traffic filter and comparison everywhere, but it needs "Trust this plugin" and doesn't render in shared links. **Chosen: B.** The property picker already needs the trust step.
+
+**Tabs.** Overview · AI Traffic · Landing Pages · Audience · Setup. Core adds Settings itself. Core has no slot for our component inside Settings yet (nousviz-app PR #96), so setup steps get their own tab and Settings keeps only credentials and the sync schedule.
+
+**Rules.**
+- Periods are 7, 28 or 90 whole days, ending yesterday or on the last day with data. "Change" compares with the same number of days before, and is empty when that history wasn't synced.
+- Traffic filter: All, AI, Non-AI; Landing Pages also has Organic search. AI share is always of all traffic.
+- Bounce rate = 1 − engaged ÷ sessions (Google's definition), from stored counts. User totals aren't shown.
+- First sync of a property loads 190 days, in 30-day steps that each save their own checkpoint. Later syncs re-read the last 7 days. Each step replaces its days.
+
+**Files.**
+
+| File | Responsibility |
+|---|---|
+| `api/routes.py` | HTTP only: read input, call `src/`, return |
+| `api/oauth.py` | Google's callback |
+| `src/google_analytics_client.py` | Calls to Google: URLs, retries, paging |
+| `src/google_analytics_auth.py` | Saved credentials → access token |
+| `src/google_analytics_ai_sources.py` | Which sources are AI assistants |
+| `src/google_analytics_store.py` | Every write to our tables, and the sync checkpoint |
+| `src/google_analytics_reports.py` | Every query behind the tabs |
+| `src/google_analytics_sync.py` | What to fetch, for which days |
+| `widget/GoogleAnalyticsReport.tsx` + `widget/report/` | The four report tabs |
+| `widget/GoogleAnalyticsSetup.tsx` | The five setup steps |
+
+**Steps**, each test-first:
+1. [x] AI sources, client (retries, paging), store, reports: `tests/test_ai_sources.py`, `test_client.py`, `test_store.py`, `test_reports.py`. The last two run on a real Postgres named by `GA_TEST_DATABASE_URL`.
+2. [x] Sync: `tests/test_sync.py` (window per property, resume after a stop, organic failure doesn't move its checkpoint, stale rows go).
+3. [x] Routes, callback, manifest, dashboards, hooks: `test_permissions.py`, `test_redirect_url.py`, `test_security.py` updated. Tables nothing uses leave `001_ga_schema.sql` (no install to migrate); its down file still drops them.
+4. [x] Components; delete the two old ones.
+5. [x] README, CHANGELOG; screenshots of all tabs in dark and light.
+
+**Review focus** (inputs most likely to bite, each with a test): a property with no data yet · history shorter than the comparison · very long landing page paths (Postgres index limit) · Google returning no rows for days we already have · `Retry-After` as a date.
+
+**Test plan.**
+- `pytest tests` passes on core `main` and on PR #97; widget typecheck and bundle checks are clean
+- Sidebar: five tabs, one Settings. No table is cut off at 1360 px
+- Switch period and traffic: every number on the tab follows; the choice stays when changing tab
+- Pick another property → the tabs say there's no data yet; sync → about six months appear
+- With a real Google account: sessions and engagement rate for one day match the GA4 interface
+
+**Added after review (2026-12-29).** The user asked for four dropped reports back, for reports that help decide something, and for the bubble chart to go because its sizes were hard to read. Everything uses data the sync already stores.
+
+| Question | Report | Tab |
+|---|---|---|
+| Why did traffic go up or down? | What changed: the three biggest rises and drops, by page and by source | Overview |
+| Which sources send visits? | Every source, split by medium, so `google / cpc` is not mixed with `google / organic` | Overview |
+| Are AI visitors worth more? | AI visitors next to everyone else: engagement, key events, time | AI Traffic |
+| What should I fix first? | Pages to work on (replaces the bubble chart) | Landing Pages |
+| How is search doing over time? | Organic sessions per day | Landing Pages, Organic search |
+| Who sends visitors to this page, or from this country? | Pages by source, countries by source | Landing Pages, Audience |
+
+Rules for *Pages to work on*, against the average of the chosen traffic, for pages with 50 sessions or more:
+- **People leave quickly:** engagement at least a tenth below average. Ranked by the engaged sessions the page would gain at the average.
+- **People stay but don't act:** engagement near average or better, key events per session at least a tenth below. Ranked by key events gained the same way.
+- **Worth more visitors:** engagement at or above average, key events per session 25% or more above it, at least 5 key events, fewer sessions than the average page.
+- A gain under 5 is left out as noise. A page is never in two lists.
+
+**Demo data.** `demo/load.py` runs the real sync with a stand-in for Google and saves under a property of its own, so it can be removed without touching real data. Tested by `tests/test_demo.py`.
+
+**CHANGELOG stub.** See `CHANGELOG.md` `[0.2.2]`.
 
 ---
 
@@ -364,13 +454,11 @@ Remaining roadmap dashboards (build order TBD with operator): #3 Content Decay, 
 
 - Custom React widgets matching avizo-jira-style: TrendCards strip with sparklines + deltas (the dash1 cards have sparklines already), recharts trend chart with bars colored vs trailing average.
 - World-map widget for Sessions-by-country (currently a horizontal bar — dash4 shows a bubble map).
-- LLM-Referrer filter pills at the top of LLM Traffic tab (filter every panel by ChatGPT / Gemini / etc).
-- **All / LLM / Non-LLM filter toggle widget on Demographics** (retires v0.1.4's stand-alone Non-LLM Traffic dashboard once shipped). Single-tab dynamic filter pills, fetches via a new endpoint that takes a `filter=llm|non_llm|all` query param. Eliminates the dashboard-multiplication trade-off accepted in v0.1.4.
+- LLM-Referrer filter pills at the top of the AI Traffic tab (filter every panel by ChatGPT / Gemini / etc).
 - Multi-property sync — currently single-property. v0.2.0 could maintain `is_selected` per-account and sync all selected.
 - Real-time / live data via the GA Realtime API (different endpoint family).
 - Custom event reporting beyond `key_events` — needs an event-config UI on Settings.
 - ~~Once SDK ships `set_credential` (B-NNN), migrate OAuth tokens off `ga_sync_state` into the encrypted credential broker.~~ Done in v0.1.2 via B312 (core-owned OAuth callback path).
-- Drop the now-unused `ga_oauth_state` table in a dedicated migration (left in place by v0.1.2 to avoid migration churn).
 
 ---
 

@@ -7,13 +7,14 @@ import yaml
 from conftest import ROOT
 
 MANIFEST = yaml.safe_load((ROOT / "plugin.yaml").read_text())
-READS = ["/health-check", "/properties", "/llm-landing-pages-quality"]
-ACTIONS = ["/auth/start", "/properties/refresh", "/properties/123/select", "/sync-now"]
+READS = ["/health-check", "/setup", "/report/overview"]
+ACTIONS = ["/auth/start", "/properties/refresh", "/properties/123/select"]
+CONNECT = {"origin": "https://nousviz.test"}
 
 
 def test_every_route_is_covered_here(nousviz):
     """A new route must be added to READS or ACTIONS, so its access is tested."""
-    found = {(m, r.path.replace("{property_id}", "123").removeprefix("/plugins/google-analytics"))
+    found = {(m, r.path.format(property_id="123", view="overview").removeprefix("/plugins/google-analytics"))
              for r in nousviz.router.routes for m in r.methods}
     assert found == {("GET", p) for p in READS} | {("POST", p) for p in ACTIONS}
 
@@ -29,7 +30,7 @@ def test_signed_in_users_can_read(nousviz, path, role):
 @pytest.mark.parametrize("role, status", [("viewer", 403), ("analyst", 403), ("admin", 200), ("superadmin", 200)])
 def test_only_admins_can_act(nousviz, path, role, status):
     nousviz.caller.role = role
-    assert nousviz.call("POST", path).status_code == status
+    assert nousviz.call("POST", path, **CONNECT).status_code == status
     if status != 200:
         assert nousviz.db.sql == [], "a refused request must not reach the database"
 

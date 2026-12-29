@@ -1,8 +1,6 @@
 -- 001_ga_schema_down.sql
 --
--- Rollback for plugin-google-analytics v0.1.0 schema. Drops in
--- reverse-create order (no FKs in v0.1.0, but keeps the intent
--- readable for the next migration that adds them).
+-- ga_landing_pages_daily and ga_oauth_state were created before v0.2.2.
 
 DROP TABLE IF EXISTS ga_sync_state;
 DROP TABLE IF EXISTS ga_landing_pages_daily;

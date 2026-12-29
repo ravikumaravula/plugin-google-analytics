@@ -1,0 +1,11 @@
+name: ai_traffic
+label: AI Traffic
+description: Visits from ChatGPT, Perplexity, Gemini and other AI assistants, and the pages they lead to.
+hide_period: true
+
+panels:
+  - id: ai_traffic
+    type: custom
+    component: GoogleAnalyticsReport
+    config:
+      view: ai
